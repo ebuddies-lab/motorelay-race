@@ -1,0 +1,2196 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MotoRelay Conference Race — Sarasehan & Engineer Conference</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Chakra Petch untuk nuansa balap modern -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- PeerJS untuk koneksi real-time Zero-Server (Laptop Host <-> 2 HP Controller) -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <!-- QRCode.js untuk scan cepat dari HP Tim A & Tim B -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f0fdf4;
+      color: #0f172a;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-race {
+      font-family: 'Chakra Petch', sans-serif;
+    }
+    /* Custom range slider besar untuk layar sentuh HP & Laptop */
+    input[type="range"].race-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 22px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      outline: none;
+      border: 2px solid #cbd5e1;
+    }
+    input[type="range"].race-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #0284c7;
+      border: 4px solid #ffffff;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.45);
+      cursor: pointer;
+    }
+    input[type="range"].race-slider.team-b::-webkit-slider-thumb {
+      background: #ea580c;
+      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.45);
+    }
+    /* Custom scrollbar rapi */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col select-none">
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: LANDING / PILIH PERAN PERANGKAT (HOST LAPTOP vs HP TIM A / B) -->
+  <!-- ===================================================================== -->
+  <div id="roleSelectView" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-emerald-50 via-sky-50 to-amber-50">
+    <div class="max-w-4xl w-full bg-white/95 backdrop-blur rounded-3xl shadow-2xl border border-slate-200/80 p-6 sm:p-10">
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4 border-b border-slate-100 pb-6 mb-6">
+        <div class="flex items-center gap-4 text-center sm:text-left">
+          <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-sky-500 to-orange-500 flex items-center justify-center text-white shadow-lg shrink-0">
+            <svg class="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="5.5" cy="17.5" r="3.5"/>
+              <circle cx="18.5" cy="17.5" r="3.5"/>
+              <path d="M15 6h2l3 6.5M5.5 17.5L9 11h5l2.5 6.5M9 11l-1.5-3H5"/>
+            </svg>
+          </div>
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-100 text-amber-800 mb-1">
+              Sarasehan & Engineer Conference
+            </span>
+            <h1 class="font-race text-2xl sm:text-4xl font-bold text-slate-900 tracking-tight">
+              MOTORELAY <span class="text-sky-600">CONFERENCE</span> <span class="text-orange-600">RACE</span>
+            </h1>
+            <p class="text-slate-500 text-sm mt-0.5">Simulasi Balap Sepeda Motor Estafet — 1 Laptop Layar Besar + 2 HP Controller</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <!-- Kartu 1: Host Laptop (Big Screen) -->
+        <div class="rounded-2xl border-2 border-slate-200 hover:border-emerald-500 bg-slate-50/70 hover:bg-emerald-50/40 transition-all p-6 flex flex-col justify-between shadow-sm">
+          <div>
+            <div class="w-12 h-12 rounded-xl bg-emerald-600 text-white flex items-center justify-center mb-4 shadow">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>
+              </svg>
+            </div>
+            <h2 class="font-race text-xl font-bold text-slate-900">1. Layar Utama (Laptop Host)</h2>
+            <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+              Tampilkan di proyektor / LED screen. Menampilkan sirkuit balap motor, soal aktif, timer, QR Code koneksi HP, dan pengaturan bank soal.
+            </p>
+          </div>
+          <button onclick="startAsHost()" class="mt-6 w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-bold shadow-lg shadow-emerald-600/25 transition cursor-pointer">
+            Buka Layar Utama Host
+          </button>
+        </div>
+
+        <!-- Kartu 2: Controller HP Tim A -->
+        <div class="rounded-2xl border-2 border-sky-200 hover:border-sky-500 bg-sky-50/50 transition-all p-6 flex flex-col justify-between shadow-sm">
+          <div>
+            <div class="w-12 h-12 rounded-xl bg-sky-600 text-white flex items-center justify-center mb-4 shadow">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 18h.01"/>
+              </svg>
+            </div>
+            <h2 class="font-race text-xl font-bold text-sky-900">2. HP Controller — TIM A</h2>
+            <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+              Buka di HP meja <strong>Tim A (Cyan/Biru)</strong>. Masukkan kode Room dari layar laptop atau scan QR Code untuk menjawab secara estafet.
+            </p>
+            <div class="mt-4">
+              <label class="block text-xs font-bold uppercase text-sky-800 mb-1">Kode Room (4-6 Huruf/Angka)</label>
+              <input id="joinRoomInputA" type="text" maxlength="8" placeholder="Contoh: RACE26"
+                class="w-full px-3.5 py-2.5 rounded-xl border-2 border-sky-300 focus:border-sky-600 outline-none font-race text-lg uppercase tracking-widest bg-white text-slate-900" />
+            </div>
+          </div>
+          <button onclick="startAsController('A')" class="mt-4 w-full py-3.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 active:scale-[0.98] text-white font-bold shadow-lg shadow-sky-600/25 transition cursor-pointer">
+            Gabung Sebagai HP TIM A
+          </button>
+        </div>
+
+        <!-- Kartu 3: Controller HP Tim B -->
+        <div class="rounded-2xl border-2 border-orange-200 hover:border-orange-500 bg-orange-50/50 transition-all p-6 flex flex-col justify-between shadow-sm">
+          <div>
+            <div class="w-12 h-12 rounded-xl bg-orange-600 text-white flex items-center justify-center mb-4 shadow">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 18h.01"/>
+              </svg>
+            </div>
+            <h2 class="font-race text-xl font-bold text-orange-900">3. HP Controller — TIM B</h2>
+            <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+              Buka di HP meja <strong>Tim B (Oranye/Merah)</strong>. Masukkan kode Room dari layar laptop atau scan QR Code untuk menjawab secara estafet.
+            </p>
+            <div class="mt-4">
+              <label class="block text-xs font-bold uppercase text-orange-800 mb-1">Kode Room (4-6 Huruf/Angka)</label>
+              <input id="joinRoomInputB" type="text" maxlength="8" placeholder="Contoh: RACE26"
+                class="w-full px-3.5 py-2.5 rounded-xl border-2 border-orange-300 focus:border-orange-600 outline-none font-race text-lg uppercase tracking-widest bg-white text-slate-900" />
+            </div>
+          </div>
+          <button onclick="startAsController('B')" class="mt-4 w-full py-3.5 px-4 rounded-xl bg-orange-600 hover:bg-orange-700 active:scale-[0.98] text-white font-bold shadow-lg shadow-orange-600/25 transition cursor-pointer">
+            Gabung Sebagai HP TIM B
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-6 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+        <span>Tips: Pastikan Laptop dan kedua HP terhubung internet / hotspot Wi-Fi agar sinkronisasi real-time berjalan instan.</span>
+        <span class="font-semibold text-slate-700">Bank Soal Bawaan: 25 Soal Campuran Siap Pakai</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: HOST BIG SCREEN VIEW (LAPTOP / PROYEKTOR / LED SCREEN)        -->
+  <!-- ===================================================================== -->
+  <div id="hostView" class="hidden min-h-screen flex flex-col bg-emerald-50/60">
+    <!-- Top Header Bar -->
+    <header class="bg-white border-b border-slate-200 px-4 py-2.5 shadow-sm flex flex-wrap items-center justify-between gap-3 z-20">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-500 to-orange-500 flex items-center justify-center text-white font-bold shadow">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/>
+            <path d="M15 6h2l3 6.5M5.5 17.5L9 11h5l2.5 6.5M9 11l-1.5-3H5"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-race text-lg sm:text-xl font-bold text-slate-900 leading-none">MOTORELAY CONFERENCE RACE</h1>
+          <div class="flex items-center gap-2 mt-1 text-xs">
+            <span class="px-2 py-0.5 rounded-md bg-slate-100 font-bold text-slate-700">ROOM: <span id="hostRoomCodeDisplay" class="font-race text-emerald-700 text-sm">------</span></span>
+            <span id="statusBadgeHpA" class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-500 font-semibold flex items-center gap-1">
+              <span class="w-2 h-2 rounded-full bg-slate-400"></span> HP Tim A: Offline
+            </span>
+            <span id="statusBadgeHpB" class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-500 font-semibold flex items-center gap-1">
+              <span class="w-2 h-2 rounded-full bg-slate-400"></span> HP Tim B: Offline
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kontrol Cepat & Pengaturan Sesi -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Pengaturan Jumlah Soal Aktif -->
+        <div class="flex items-center gap-1.5 bg-slate-100 px-2.5 py-1.5 rounded-xl border border-slate-200">
+          <label for="activeQuestionCountSelect" class="text-xs font-bold text-slate-600">Soal:</label>
+          <select id="activeQuestionCountSelect" onchange="updateSessionSettings()" class="bg-white border border-slate-300 rounded-lg px-2 py-0.5 text-xs font-bold text-slate-800 outline-none cursor-pointer">
+            <option value="10">10 Soal</option>
+            <option value="15">15 Soal</option>
+            <option value="20" selected>20 Soal (Trial)</option>
+            <option value="25">25 Soal (Semua)</option>
+          </select>
+        </div>
+
+        <!-- Pengaturan Jumlah Anggota Estafet per Tim -->
+        <div class="flex items-center gap-1.5 bg-slate-100 px-2.5 py-1.5 rounded-xl border border-slate-200">
+          <label for="teamSizeSelect" class="text-xs font-bold text-slate-600">Anggota/Tim:</label>
+          <select id="teamSizeSelect" onchange="updateSessionSettings()" class="bg-white border border-slate-300 rounded-lg px-2 py-0.5 text-xs font-bold text-slate-800 outline-none cursor-pointer">
+            <option value="5">5 Org</option>
+            <option value="6">6 Org</option>
+            <option value="7">7 Org</option>
+            <option value="8" selected>8 Org</option>
+            <option value="9">9 Org</option>
+            <option value="10">10 Org</option>
+          </select>
+        </div>
+
+        <!-- Pengaturan Durasi Timer -->
+        <div class="flex items-center gap-1.5 bg-slate-100 px-2.5 py-1.5 rounded-xl border border-slate-200">
+          <label for="timerDurationSelect" class="text-xs font-bold text-slate-600">Waktu:</label>
+          <select id="timerDurationSelect" onchange="updateSessionSettings()" class="bg-white border border-slate-300 rounded-lg px-2 py-0.5 text-xs font-bold text-slate-800 outline-none cursor-pointer">
+            <option value="12">12 dtk</option>
+            <option value="15" selected>15 dtk</option>
+            <option value="20">20 dtk</option>
+            <option value="30">30 dtk</option>
+          </select>
+        </div>
+
+        <button onclick="toggleQrModal(true)" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3zM15 15h2v2h-2zM19 19h2v2h-2zM15 19h2v2h-2zM19 15h2v2h-2z"/></svg>
+          QR Connect HP
+        </button>
+
+        <button onclick="openQuestionManager()" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          Bank Soal (<span id="bankCountLabel">25</span>)
+        </button>
+
+        <button onclick="toggleSimulatorDrawer()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
+          Demo 1 Layar
+        </button>
+
+        <button id="muteBtn" onclick="toggleMute()" title="Suara Efek Balapan" class="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition cursor-pointer">
+          <svg id="soundOnIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5zM19.07 4.93a10 10 0 010 14.14M15.54 8.46a5 5 0 010 7.07"/></svg>
+          <svg id="soundOffIcon" class="w-4 h-4 hidden text-rose-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Grid: Sirkuit Balap (Kiri/Atas) + Panel Soal & Kontrol (Kanan/Bawah) -->
+    <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 max-w-[1600px] w-full mx-auto">
+      
+      <!-- KOLOM SIRKUIT BALAP MOTOR (7 Kolom di layar besar) -->
+      <section class="lg:col-span-7 flex flex-col gap-3">
+        <!-- Scoreboard & Status Runner Estafet Tim A vs Tim B -->
+        <div class="grid grid-cols-2 gap-3">
+          <!-- Panel Tim A -->
+          <div class="bg-white rounded-2xl p-3.5 border-2 border-sky-400 shadow-sm relative overflow-hidden">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-3.5 h-3.5 rounded-full bg-sky-500 shadow-sm"></span>
+                <input id="teamANameInput" type="text" value="TIM A (CYAN)" onchange="broadcastState()"
+                  class="font-race font-bold text-base sm:text-lg text-sky-900 bg-transparent border-b border-transparent hover:border-sky-300 focus:border-sky-500 outline-none w-36 sm:w-44" />
+              </div>
+              <span id="teamAProgressText" class="font-race text-xl sm:text-2xl font-bold text-sky-600">0%</span>
+            </div>
+            <!-- Progress Bar Mini -->
+            <div class="w-full h-2.5 bg-sky-100 rounded-full mt-2 overflow-hidden">
+              <div id="teamAProgressBar" class="h-full bg-gradient-to-r from-sky-400 to-cyan-500 transition-all duration-500 rounded-full" style="width: 0%"></div>
+            </div>
+            <div class="mt-2.5 flex items-center justify-between text-xs">
+              <span class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-800 font-bold border border-sky-200">
+                Giliran: <span id="teamARunnerBadge" class="text-sky-600">Runner #1</span>
+              </span>
+              <span id="teamALockStatus" class="font-semibold text-slate-500">Menunggu soal...</span>
+            </div>
+          </div>
+
+          <!-- Panel Tim B -->
+          <div class="bg-white rounded-2xl p-3.5 border-2 border-orange-400 shadow-sm relative overflow-hidden">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-3.5 h-3.5 rounded-full bg-orange-500 shadow-sm"></span>
+                <input id="teamBNameInput" type="text" value="TIM B (ORANGE)" onchange="broadcastState()"
+                  class="font-race font-bold text-base sm:text-lg text-orange-900 bg-transparent border-b border-transparent hover:border-orange-300 focus:border-orange-500 outline-none w-36 sm:w-44" />
+              </div>
+              <span id="teamBProgressText" class="font-race text-xl sm:text-2xl font-bold text-orange-600">0%</span>
+            </div>
+            <!-- Progress Bar Mini -->
+            <div class="w-full h-2.5 bg-orange-100 rounded-full mt-2 overflow-hidden">
+              <div id="teamBProgressBar" class="h-full bg-gradient-to-r from-orange-500 to-amber-500 transition-all duration-500 rounded-full" style="width: 0%"></div>
+            </div>
+            <div class="mt-2.5 flex items-center justify-between text-xs">
+              <span class="px-2.5 py-1 rounded-lg bg-orange-50 text-orange-800 font-bold border border-orange-200">
+                Giliran: <span id="teamBRunnerBadge" class="text-orange-600">Runner #1</span>
+              </span>
+              <span id="teamBLockStatus" class="font-semibold text-slate-500">Menunggu soal...</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kanvas Sirkuit Balap Motor Top-Down Cerah & Halus -->
+        <div id="trackContainer" class="relative flex-1 min-h-[360px] sm:min-h-[440px] bg-emerald-200 rounded-3xl border-4 border-white shadow-xl overflow-hidden">
+          <canvas id="raceCanvas" class="w-full h-full block"></canvas>
+
+          <!-- Overlay Banner Pemenang jika Finish -->
+          <div id="winnerBanner" class="hidden absolute inset-0 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-6 z-20">
+            <div class="bg-white rounded-3xl p-8 max-w-md w-full text-center shadow-2xl border-4 border-amber-400">
+              <div class="w-20 h-20 mx-auto rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mb-4 shadow-inner">
+                <svg class="w-12 h-12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0V4zM5 4H3v3a3 3 0 003 3M19 4h2v3a3 3 0 01-3 3"/>
+                </svg>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold uppercase tracking-wider">Checkered Flag!</span>
+              <h2 id="winnerTitle" class="font-race text-3xl font-bold text-slate-900 mt-2">TIM A JUARA!</h2>
+              <p id="winnerSubtitle" class="text-slate-600 text-sm mt-2">Skor akhir dan jarak tempuh lintasan telah tercapai.</p>
+              <button onclick="resetRace()" class="mt-6 w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-lg transition cursor-pointer">
+                Mulai Balapan Baru (Reset 0%)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bar Override Operator Panitia -->
+        <div class="bg-white rounded-2xl px-4 py-2.5 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="font-bold text-slate-500 uppercase tracking-wider">Kontrol Operator:</span>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="manualBoost('A')" class="px-2.5 py-1.5 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-800 font-bold transition cursor-pointer">
+              + Boost Tim A
+            </button>
+            <button onclick="manualBoost('B')" class="px-2.5 py-1.5 rounded-lg bg-orange-100 hover:bg-orange-200 text-orange-800 font-bold transition cursor-pointer">
+              + Boost Tim B
+            </button>
+            <button onclick="resetRace()" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold transition cursor-pointer">
+              Reset Balapan (0%)
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- KOLOM PERTANYAAN PARALEL & TIMER (5 Kolom di layar besar) -->
+      <section class="lg:col-span-5 flex flex-col gap-3">
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-lg p-5 sm:p-6 flex-1 flex flex-col justify-between">
+          <div>
+            <!-- Header Nomor Soal, Kategori & Timer -->
+            <div class="flex items-center justify-between gap-2 pb-4 border-b border-slate-100">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span id="questionCounterBadge" class="px-3 py-1 rounded-full bg-slate-900 text-white font-race text-xs font-bold">
+                    SOAL 1 / 20
+                  </span>
+                  <span id="questionTypeBadge" class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-bold">
+                    Pilihan Ganda
+                  </span>
+                </div>
+                <p id="questionCategoryLabel" class="text-xs font-semibold text-slate-400 mt-1.5">Kategori: Pengetahuan Umum</p>
+              </div>
+
+              <!-- Countdown Timer -->
+              <div class="flex items-center gap-2 bg-slate-50 px-3.5 py-2 rounded-2xl border border-slate-200">
+                <svg class="w-5 h-5 text-rose-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/>
+                </svg>
+                <span id="timerDisplay" class="font-race text-2xl sm:text-3xl font-bold text-slate-900">15</span>
+                <span class="text-xs font-bold text-slate-400">dtk</span>
+              </div>
+            </div>
+
+            <!-- Teks Pertanyaan Utama (Besar & Mudah Dibaca di Proyektor) -->
+            <div class="my-5">
+              <div id="standbyNotice" class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 mb-4 text-sm text-emerald-900">
+                <strong>Mode Paralel & Estafet Siap!</strong> Pastikan <strong>Runner #1</strong> dari Tim A dan Tim B sudah berdiri di depan HP masing-masing, lalu tekan <strong>"Mulai Soal"</strong>.
+              </div>
+              <h2 id="questionTextDisplay" class="text-xl sm:text-2xl font-extrabold text-slate-900 leading-snug">
+                Tekan tombol "Mulai Soal #1" di bawah untuk memunculkan pertanyaan pertama ke layar besar & kedua HP!
+              </h2>
+            </div>
+
+            <!-- Area Opsi / Petunjuk Tipe Soal di Layar Besar -->
+            <div id="questionOptionsContainer" class="space-y-2.5"></div>
+
+            <!-- Hasil Evaluasi Ronde Ini (Muncul setelah kedua tim jawab / waktu habis) -->
+            <div id="roundResultBox" class="hidden mt-5 rounded-2xl p-4 bg-slate-50 border-2 border-slate-200 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Kunci Jawaban Benar:</span>
+                <span id="correctAnswerReveal" class="font-race text-base font-bold text-emerald-700 bg-emerald-100 px-3 py-0.5 rounded-lg">---</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200 text-xs">
+                <div id="evalTeamABox" class="p-2.5 rounded-xl bg-white border border-sky-200">
+                  <div class="font-bold text-sky-900">Hasil Tim A</div>
+                  <div id="evalTeamADetail" class="text-slate-600 mt-0.5">-</div>
+                </div>
+                <div id="evalTeamBBox" class="p-2.5 rounded-xl bg-white border border-orange-200">
+                  <div class="font-bold text-orange-900">Hasil Tim B</div>
+                  <div id="evalTeamBDetail" class="text-slate-600 mt-0.5">-</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tombol Aksi Utama Alur Permainan -->
+          <div class="pt-5 mt-5 border-t border-slate-100 flex flex-col sm:flex-row gap-2.5">
+            <button id="btnStartQuestion" onclick="startCurrentQuestion()" class="flex-1 py-4 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-race text-lg font-bold shadow-lg shadow-emerald-600/25 transition cursor-pointer">
+              ▶ MULAI SOAL #1
+            </button>
+            <button id="btnRevealAnswer" onclick="evaluateCurrentRound()" class="hidden flex-1 py-4 px-5 rounded-2xl bg-amber-500 hover:bg-amber-600 active:scale-[0.99] text-white font-race text-lg font-bold shadow-lg shadow-amber-500/25 transition cursor-pointer">
+              ⚡ BUKA JAWABAN SEKARANG
+            </button>
+            <button id="btnNextQuestion" onclick="nextQuestion()" class="hidden flex-1 py-4 px-5 rounded-2xl bg-sky-600 hover:bg-sky-700 active:scale-[0.99] text-white font-race text-lg font-bold shadow-lg shadow-sky-600/25 transition cursor-pointer">
+              SOAL BERIKUTNYA & GANTI RUNNER ➔
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Drawer Panel Demo 1 Layar (Opsional untuk tes panitia tanpa 2 HP fisik) -->
+    <div id="simulatorDrawer" class="hidden fixed bottom-4 right-4 left-4 sm:left-auto sm:w-[540px] bg-white/95 backdrop-blur rounded-3xl shadow-2xl border-2 border-slate-800 p-4 z-40">
+      <div class="flex items-center justify-between pb-2 mb-3 border-b border-slate-200">
+        <span class="font-race text-sm font-bold text-slate-900 flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> SIMULATOR HP TIM A & TIM B (UJI COBA 1 LAYAR)
+        </span>
+        <button onclick="toggleSimulatorDrawer()" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">Tutup</button>
+      </div>
+      <div class="grid grid-cols-2 gap-3" id="inlineSimContainer"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 3: MOBILE CONTROLLER VIEW (HP TIM A / HP TIM B)                  -->
+  <!-- ===================================================================== -->
+  <div id="controllerView" class="hidden min-h-screen flex flex-col justify-between p-4 bg-slate-50">
+    <!-- Header HP Controller -->
+    <header id="ctrlHeader" class="rounded-2xl p-4 text-white shadow-lg bg-sky-600 flex items-center justify-between">
+      <div>
+        <div class="flex items-center gap-2">
+          <span id="ctrlTeamBadge" class="font-race text-xl font-bold">HP TIM A</span>
+          <span id="ctrlConnStatus" class="text-[11px] px-2 py-0.5 rounded-full bg-white/20 font-semibold">Menghubungkan...</span>
+        </div>
+        <p class="text-xs text-white/85 mt-0.5">Room: <strong id="ctrlRoomLabel">------</strong></p>
+      </div>
+      <div class="text-right">
+        <div class="text-[11px] uppercase tracking-wider text-white/80 font-bold">Giliran Saat Ini</div>
+        <div id="ctrlRunnerNumber" class="font-race text-2xl font-bold">RUNNER #1</div>
+      </div>
+    </header>
+
+    <!-- Area Status & Input Jawaban di Layar HP -->
+    <main class="flex-1 flex flex-col justify-center my-4">
+      <div class="bg-white rounded-3xl p-5 shadow-md border border-slate-200">
+        <div class="flex items-center justify-between text-xs font-bold text-slate-400 mb-2">
+          <span id="ctrlQuestionMeta">MENUNGGU HOST...</span>
+          <span id="ctrlTimerBadge" class="text-rose-600 font-race text-base">-- dtk</span>
+        </div>
+        <p id="ctrlQuestionPreview" class="text-base font-bold text-slate-800 mb-5 leading-snug">
+          Lihat layar besar di depan. Tombol jawaban akan aktif otomatis saat Host memulai soal!
+        </p>
+
+        <!-- Kontainer Dinamis Input HP (A/B/C/D, Teks Singkat, atau Scroll Bar Angka) -->
+        <div id="ctrlInputArea" class="space-y-3">
+          <div class="py-10 text-center text-slate-400 text-sm font-medium bg-slate-50 rounded-2xl border border-dashed border-slate-300">
+            Menunggu soal dimulai oleh Host...
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer Estafet Reminder -->
+    <footer class="bg-white rounded-2xl p-3.5 border border-slate-200 text-center text-xs text-slate-600 shadow-sm">
+      <strong>Aturan Estafet:</strong> Setelah menekan tombol <strong>Kunci Jawaban</strong> (baik benar maupun salah), segera bergeser ke belakang barisan untuk anggota berikutnya!
+    </footer>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: QR CODE & LINK KONEKSI 2 HP                                  -->
+  <!-- ===================================================================== -->
+  <div id="qrModal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 class="font-race text-xl font-bold text-slate-900">Hubungkan 2 HP Controller</h3>
+        <button onclick="toggleQrModal(false)" class="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm px-3 cursor-pointer">Tutup</button>
+      </div>
+      <p class="text-sm text-slate-600 mt-3">
+        Scan QR Code di bawah menggunakan kamera masing-masing HP, atau buka halaman ini di browser HP lalu masukkan Kode Room:
+        <span id="modalRoomCodeText" class="font-race text-lg font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-lg border border-emerald-200">------</span>
+      </p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-5">
+        <div class="p-4 rounded-2xl bg-sky-50 border-2 border-sky-200 flex flex-col items-center text-center">
+          <span class="font-race font-bold text-sky-900 text-base mb-2">HP CONTROLLER TIM A</span>
+          <div id="qrcodeA" class="bg-white p-3 rounded-xl shadow-sm"></div>
+          <button onclick="copyJoinUrl('A')" class="mt-3 text-xs font-bold px-3 py-1.5 rounded-lg bg-sky-600 text-white hover:bg-sky-700 cursor-pointer">Salin Link Tim A</button>
+        </div>
+        <div class="p-4 rounded-2xl bg-orange-50 border-2 border-orange-200 flex flex-col items-center text-center">
+          <span class="font-race font-bold text-orange-900 text-base mb-2">HP CONTROLLER TIM B</span>
+          <div id="qrcodeB" class="bg-white p-3 rounded-xl shadow-sm"></div>
+          <button onclick="copyJoinUrl('B')" class="mt-3 text-xs font-bold px-3 py-1.5 rounded-lg bg-orange-600 text-white hover:bg-orange-700 cursor-pointer">Salin Link Tim B</button>
+        </div>
+      </div>
+      <p id="copyFeedbackToast" class="hidden text-center text-xs font-bold text-emerald-700 mt-3">Link berhasil disalin ke clipboard!</p>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: KELOLA BANK SOAL (TAMBAH / EDIT / HAPUS / RESET DEFAULT)     -->
+  <!-- ===================================================================== -->
+  <div id="questionModal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="font-race text-xl font-bold text-slate-900">Kelola Bank Soal Campuran</h3>
+          <p class="text-xs text-slate-500">Mendukung Pilihan Ganda, Jawaban Singkat, dan Scroll Bar Angka (tersimpan otomatis di browser).</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="resetDefaultQuestions()" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold border border-rose-200 cursor-pointer">Reset 25 Soal Bawaan</button>
+          <button onclick="closeQuestionManager()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer">Selesai</button>
+        </div>
+      </div>
+
+      <!-- Form Tambah Soal Baru -->
+      <div class="p-4 bg-slate-50 border-b border-slate-200 grid grid-cols-1 sm:grid-cols-12 gap-2.5 text-xs">
+        <div class="sm:col-span-3">
+          <label class="font-bold text-slate-600 block mb-1">Tipe Soal</label>
+          <select id="newQType" onchange="toggleNewQuestionFields()" class="w-full p-2 rounded-xl border border-slate-300 bg-white font-bold">
+            <option value="mcq">Pilihan Ganda (A/B/C/D)</option>
+            <option value="short">Jawaban Singkat (Teks)</option>
+            <option value="slider">Scroll Bar Angka</option>
+          </select>
+        </div>
+        <div class="sm:col-span-3">
+          <label class="font-bold text-slate-600 block mb-1">Kategori</label>
+          <input id="newQCategory" type="text" placeholder="Misal: AI / Hiburan / Umum" class="w-full p-2 rounded-xl border border-slate-300 bg-white" />
+        </div>
+        <div class="sm:col-span-6">
+          <label class="font-bold text-slate-600 block mb-1">Pertanyaan</label>
+          <input id="newQText" type="text" placeholder="Tulis pertanyaan singkat dan jelas..." class="w-full p-2 rounded-xl border border-slate-300 bg-white" />
+        </div>
+
+        <!-- Field Khusus MCQ -->
+        <div id="newFieldsMcq" class="sm:col-span-12 grid grid-cols-2 sm:grid-cols-5 gap-2">
+          <input id="newOptA" type="text" placeholder="Opsi A" class="p-2 rounded-xl border border-slate-300 bg-white" />
+          <input id="newOptB" type="text" placeholder="Opsi B" class="p-2 rounded-xl border border-slate-300 bg-white" />
+          <input id="newOptC" type="text" placeholder="Opsi C" class="p-2 rounded-xl border border-slate-300 bg-white" />
+          <input id="newOptD" type="text" placeholder="Opsi D" class="p-2 rounded-xl border border-slate-300 bg-white" />
+          <select id="newMcqCorrect" class="p-2 rounded-xl border border-emerald-400 bg-emerald-50 font-bold text-emerald-900">
+            <option value="0">Kunci: A</option>
+            <option value="1">Kunci: B</option>
+            <option value="2">Kunci: C</option>
+            <option value="3">Kunci: D</option>
+          </select>
+        </div>
+
+        <!-- Field Khusus Jawaban Singkat -->
+        <div id="newFieldsShort" class="hidden sm:col-span-12 grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <input id="newShortAnswers" type="text" placeholder="Jawaban benar (pisahkan koma jika ada variasi, misal: KDMP, KOPDES)" class="p-2 rounded-xl border border-slate-300 bg-white" />
+          <input id="newShortHint" type="text" placeholder="Petunjuk format (misal: 4 huruf singkatan)" class="p-2 rounded-xl border border-slate-300 bg-white" />
+        </div>
+
+        <!-- Field Khusus Slider Angka -->
+        <div id="newFieldsSlider" class="hidden sm:col-span-12 grid grid-cols-2 sm:grid-cols-5 gap-2">
+          <input id="newSliderMin" type="number" value="0" placeholder="Min" class="p-2 rounded-xl border border-slate-300 bg-white" />
+          <input id="newSliderMax" type="number" value="100" placeholder="Max" class="p-2 rounded-xl border border-slate-300 bg-white" />
+          <input id="newSliderStep" type="number" value="1" placeholder="Step" class="p-2 rounded-xl border border-slate-300 bg-white" />
+          <input id="newSliderTarget" type="number" value="50" placeholder="Angka Benar" class="p-2 rounded-xl border border-emerald-400 bg-emerald-50 font-bold" />
+          <input id="newSliderTol" type="number" value="0" placeholder="Toleransi (±)" class="p-2 rounded-xl border border-slate-300 bg-white" />
+        </div>
+
+        <div class="sm:col-span-12 flex justify-end">
+          <button onclick="addNewQuestion()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer">+ Tambah ke Bank Soal</button>
+        </div>
+      </div>
+
+      <!-- Daftar Bank Soal -->
+      <div id="questionListContainer" class="flex-1 overflow-y-auto p-4 space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT ENGINE: BANK SOAL, CIRCUIT CANVAS, AUDIO & PEERJS SYNC     -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. BANK SOAL BAWAAN (25 SOAL CAMPURAN: PILIHAN GANDA, SINGKAT, SLIDER)
+    // =========================================================================
+    const DEFAULT_QUESTIONS = [
+      {
+        id: 1,
+        type: 'mcq',
+        category: 'Pengetahuan Umum & Kabinet',
+        question: 'Siapakah Menteri Energi dan Sumber Daya Mineral (ESDM) RI pada Kabinet Merah Putih?',
+        options: ['Bahlil Lahadalia', 'Erick Thohir', 'Rosan Roeslani', 'Luhut Binsar Pandjaitan'],
+        answer: 0
+      },
+      {
+        id: 2,
+        type: 'short',
+        category: 'Program Nasional',
+        question: 'Apa singkatan 4 huruf dari program Koperasi Desa Merah Putih?',
+        answers: ['KDMP', 'KOPDES'],
+        hint: 'Singkatan 4 huruf kapital'
+      },
+      {
+        id: 3,
+        type: 'slider',
+        category: 'Wawasan Kebangsaan',
+        question: 'Berapa nomor urut Sila "Persatuan Indonesia" di dalam Pancasila?',
+        min: 1, max: 5, step: 1, target: 3, tolerance: 0, unit: 'Sila ke-'
+      },
+      {
+        id: 4,
+        type: 'mcq',
+        category: 'Teknologi AI',
+        question: 'Dalam dunia AI, singkatan LLM yang menjadi otak di balik ChatGPT dan Gemini adalah kependekan dari...',
+        options: ['Logic Learning Machine', 'Large Language Model', 'Linear Language Module', 'Local Learning Memory'],
+        answer: 1
+      },
+      {
+        id: 5,
+        type: 'short',
+        category: 'Pengetahuan Umum & Kabinet',
+        question: 'Siapa nama depan/panggilan Menteri Komunikasi dan Digital (Komdigi) RI yang menjabat sejak Oktober 2024?',
+        answers: ['MEUTYA', 'MEUTYA HAFID'],
+        hint: 'Nama panggilan / nama lengkap'
+      },
+      {
+        id: 6,
+        type: 'mcq',
+        category: 'Ibu Kota Dunia',
+        question: 'Sering dikira Sydney atau Melbourne, manakah sebenarnya ibu kota resmi negara Australia?',
+        options: ['Sydney', 'Melbourne', 'Canberra', 'Perth'],
+        answer: 2
+      },
+      {
+        id: 7,
+        type: 'slider',
+        category: 'Sepak Bola',
+        question: 'Berapa jumlah pemain utama di lapangan untuk setiap tim sepak bola dalam pertandingan normal?',
+        min: 5, max: 15, step: 1, target: 11, tolerance: 0, unit: 'Pemain'
+      },
+      {
+        id: 8,
+        type: 'mcq',
+        category: 'Entertainment & FYP',
+        question: 'Serial animasi boneka legendaris Indonesia karya Pak Raden & Pak Ogah yang diumumkan digarap versi live-action-nya adalah...',
+        options: ['Si Unyil', 'Si Bolang', 'Adit Sopo Jarwo', 'Keluarga Somat'],
+        answer: 0
+      },
+      {
+        id: 9,
+        type: 'short',
+        category: 'Teknologi AI',
+        question: 'Apa istilah 6 huruf dalam bahasa Inggris untuk perintah/instruksi teks yang diketikkan pengguna kepada AI?',
+        answers: ['PROMPT'],
+        hint: '6 huruf bahasa Inggris'
+      },
+      {
+        id: 10,
+        type: 'mcq',
+        category: 'MotoGP & Sirkuit',
+        question: 'Apa nama sirkuit balap motor bertaraf internasional di Indonesia yang terletak di Lombok Tengah, NTB?',
+        options: ['Sentul', 'Mandalika', 'Ancol', 'Gelora Bung Tomo'],
+        answer: 1
+      },
+      {
+        id: 11,
+        type: 'short',
+        category: 'Ibu Kota Dunia',
+        question: 'Apa nama ibu kota negara Turki (bukan Istanbul)?',
+        answers: ['ANKARA'],
+        hint: '6 huruf'
+      },
+      {
+        id: 12,
+        type: 'slider',
+        category: 'Pengetahuan Umum Indonesia',
+        question: 'Berapa jumlah total provinsi di Indonesia saat ini setelah pemekaran wilayah Papua?',
+        min: 30, max: 45, step: 1, target: 38, tolerance: 0, unit: 'Provinsi'
+      },
+      {
+        id: 13,
+        type: 'mcq',
+        category: 'Band Indonesia',
+        question: 'Grup band legendaris asal Yogyakarta yang dikenal lewat lagu hits "Sephia", "Kita", dan "Dan" adalah...',
+        options: ['Peterpan', 'Sheila on 7', 'Dewa 19', 'Gigi'],
+        answer: 1
+      },
+      {
+        id: 14,
+        type: 'short',
+        category: 'MotoGP & Balap',
+        question: 'Apa nama istilah jalur khusus di pinggir lintasan balap tempat mekanik melakukan penyetelan atau pergantian ban motor?',
+        answers: ['PIT', 'PIT LANE', 'PITSTOP', 'PIT STOP'],
+        hint: '3 huruf utama'
+      },
+      {
+        id: 15,
+        type: 'slider',
+        category: 'Ibu Kota Dunia',
+        question: 'Afrika Selatan unik karena memiliki lebih dari satu ibu kota resmi. Berapa total jumlah ibu kota negara Afrika Selatan?',
+        min: 1, max: 5, step: 1, target: 3, tolerance: 0, unit: 'Ibu Kota'
+      },
+      {
+        id: 16,
+        type: 'mcq',
+        category: 'Teknologi AI',
+        question: 'Ketika sebuah AI mengarang jawaban yang terdengar sangat meyakinkan padahal faktanya keliru, istilah populernya disebut AI mengalami...',
+        options: ['Overclocking', 'Halusinasi (Hallucination)', 'Debugging', 'Rendering'],
+        answer: 1
+      },
+      {
+        id: 17,
+        type: 'short',
+        category: 'Band Indonesia',
+        question: 'Apa nama band pop/rock legendaris asal Bandung yang digawangi Ariel dan sebelumnya bernama Peterpan?',
+        answers: ['NOAH'],
+        hint: '4 huruf'
+      },
+      {
+        id: 18,
+        type: 'mcq',
+        category: 'Ibu Kota Dunia',
+        question: 'Negara manakah di Asia Tenggara yang ibu kotanya bernama Bandar Seri Begawan?',
+        options: ['Laos', 'Kamboja', 'Brunei Darussalam', 'Myanmar'],
+        answer: 2
+      },
+      {
+        id: 19,
+        type: 'slider',
+        category: 'Band Indonesia',
+        question: 'Berapa jumlah personel utama formasi klasik Dewa 19 saat merilis album ikonik "Bintang Lima"?',
+        min: 3, max: 8, step: 1, target: 5, tolerance: 0, unit: 'Personel'
+      },
+      {
+        id: 20,
+        type: 'short',
+        category: 'Entertainment & FYP',
+        question: 'Siapa nama komika Indonesia (suami Alca Octaviani) yang menggelar tur stand-up comedy bertajuk "Batas Bebas"?',
+        answers: ['BINTANG EMON', 'BINTANG'],
+        hint: 'Nama komika'
+      },
+      {
+        id: 21,
+        type: 'mcq',
+        category: 'MotoGP & Aerodinamika',
+        question: 'Istilah "Slipstream" pada balap motor terjadi saat pembalap melaju tepat di belakang pembalap lain dengan tujuan...',
+        options: ['Mendinginkan ban depan', 'Mengurangi hambatan angin (drag)', 'Menghemat bahan bakar', 'Menambah tekanan rem'],
+        answer: 1
+      },
+      {
+        id: 22,
+        type: 'short',
+        category: 'Pengetahuan Umum Indonesia',
+        question: 'Apa kode huruf ISO 3 digit untuk mata uang Rupiah Indonesia?',
+        answers: ['IDR'],
+        hint: '3 huruf kapital'
+      },
+      {
+        id: 23,
+        type: 'slider',
+        category: 'Otomotif & Mesin',
+        question: 'Dalam mesin sepeda motor 4-tak, berapakah jumlah langkah piston untuk menghasilkan satu kali tenaga?',
+        min: 2, max: 8, step: 1, target: 4, tolerance: 0, unit: 'Langkah'
+      },
+      {
+        id: 24,
+        type: 'mcq',
+        category: 'Pengetahuan Umum Indonesia',
+        question: 'Siapakah pasangan pahlawan nasional yang fotonya terpampang pada uang kertas pecahan Rp100.000 emisi 2022?',
+        options: ['Soekarno & Mohammad Hatta', 'Ir. H. Djuanda', 'Dr. Ratulangi', 'Frans Kaisiepo'],
+        answer: 0
+      },
+      {
+        id: 25,
+        type: 'slider',
+        category: 'Pengetahuan Umum Indonesia',
+        question: 'Final Lap! Pada tanggal berapa di bulan Agustus bangsa Indonesia memproklamasikan kemerdekaannya?',
+        min: 1, max: 31, step: 1, target: 17, tolerance: 0, unit: 'Agustus'
+      }
+    ];
+
+    // =========================================================================
+    // 2. STATE GLOBAL APLIKASI
+    // =========================================================================
+    let questionBank = [];
+    let role = null; // 'host' | 'A' | 'B'
+    let roomCode = '';
+    let peer = null;
+    let connA = null;
+    let connB = null;
+    let hostConn = null;
+    let localChannel = null; // Fallback sinkronisasi antar-tab/iframe lokal jika WebSocket diblokir sandbox
+
+    // State Permainan Utama (Dikelola oleh Host)
+    let gameState = {
+      phase: 'standby', // 'standby' | 'active' | 'revealed' | 'finished'
+      totalQuestions: 20,
+      teamSize: 8,
+      timerDuration: 15,
+      currentIndex: 0,
+      timeLeft: 15,
+      runnerA: 1,
+      runnerB: 1,
+      progressA: 0,
+      progressB: 0,
+      displayProgressA: 0,
+      displayProgressB: 0,
+      boostTimerA: 0,
+      boostTimerB: 0,
+      answerA: null, // { value, timestamp, locked }
+      answerB: null
+    };
+
+    let timerInterval = null;
+    let isMuted = false;
+    let audioCtx = null;
+    let simOpen = false;
+    let lastRenderedCtrlPhase = '';
+
+    // =========================================================================
+    // 3. INISIALISASI & LOCAL STORAGE
+    // =========================================================================
+    function loadQuestionsFromStorage() {
+      try {
+        const saved = localStorage.getItem('motorelay_questions_v1');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            questionBank = parsed;
+            return;
+          }
+        }
+      } catch (e) {
+        console.warn('Gagal membaca storage, memakai soal default:', e);
+      }
+      questionBank = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+    }
+
+    function saveQuestionsToStorage() {
+      try {
+        localStorage.setItem('motorelay_questions_v1', JSON.stringify(questionBank));
+      } catch (e) {
+        console.warn('Gagal menyimpan ke storage:', e);
+      }
+      const lbl = document.getElementById('bankCountLabel');
+      if (lbl) lbl.textContent = questionBank.length;
+    }
+
+    function generateRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 5; i++) {
+        code += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      return code;
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadQuestionsFromStorage();
+      const params = new URLSearchParams(window.location.search);
+      const urlRole = params.get('role');
+      const urlRoom = params.get('room');
+      if (urlRoom) {
+        document.getElementById('joinRoomInputA').value = urlRoom.toUpperCase();
+        document.getElementById('joinRoomInputB').value = urlRoom.toUpperCase();
+      }
+      if (urlRole === 'A' && urlRoom) {
+        startAsController('A', urlRoom.toUpperCase());
+      } else if (urlRole === 'B' && urlRoom) {
+        startAsController('B', urlRoom.toUpperCase());
+      }
+    });
+
+    // =========================================================================
+    // 4. EFEK SUARA SINTETIS (WEB AUDIO API — TANPA FILE EKSTERNAL)
+    // =========================================================================
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      document.getElementById('soundOnIcon').classList.toggle('hidden', isMuted);
+      document.getElementById('soundOffIcon').classList.toggle('hidden', !isMuted);
+    }
+
+    function playSound(type) {
+      if (isMuted) return;
+      try {
+        initAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'start') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(440, now);
+          osc.frequency.exponentialRampToValueAtTime(880, now + 0.22);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        } else if (type === 'lock') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(620, now);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+          osc.start(now);
+          osc.stop(now + 0.12);
+        } else if (type === 'rev') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(110, now);
+          osc.frequency.exponentialRampToValueAtTime(340, now + 0.35);
+          osc.frequency.exponentialRampToValueAtTime(190, now + 0.6);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.62);
+          osc.start(now);
+          osc.stop(now + 0.62);
+        } else if (type === 'tick') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(950, now);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+          osc.start(now);
+          osc.stop(now + 0.06);
+        } else if (type === 'win') {
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = 'triangle';
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.frequency.setValueAtTime(freq, now + idx * 0.12);
+            g.gain.setValueAtTime(0.18, now + idx * 0.12);
+            g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.12 + 0.35);
+            o.start(now + idx * 0.12);
+            o.stop(now + idx * 0.12 + 0.35);
+          });
+        }
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 5. PERPINDAHAN TAMPILAN PERAN (HOST vs CONTROLLER)
+    // =========================================================================
+    function startAsHost() {
+      initAudio();
+      role = 'host';
+      roomCode = generateRoomCode();
+      document.getElementById('roleSelectView').classList.add('hidden');
+      document.getElementById('hostView').classList.remove('hidden');
+      document.getElementById('hostRoomCodeDisplay').textContent = roomCode;
+      document.getElementById('modalRoomCodeText').textContent = roomCode;
+      document.getElementById('bankCountLabel').textContent = questionBank.length;
+
+      updateQuestionCountDropdown();
+      initHostPeer();
+      generateQrCodes();
+      initRaceCanvas();
+      renderHostStandbyUI();
+    }
+
+    function startAsController(team, forcedCode) {
+      initAudio();
+      const inputEl = document.getElementById(team === 'A' ? 'joinRoomInputA' : 'joinRoomInputB');
+      const code = (forcedCode || (inputEl ? inputEl.value : '')).trim().toUpperCase();
+      if (!code) {
+        if (inputEl) {
+          inputEl.focus();
+          inputEl.classList.add('border-rose-500');
+        }
+        return;
+      }
+      role = team;
+      roomCode = code;
+      document.getElementById('roleSelectView').classList.add('hidden');
+      document.getElementById('controllerView').classList.remove('hidden');
+
+      const header = document.getElementById('ctrlHeader');
+      const badge = document.getElementById('ctrlTeamBadge');
+      if (team === 'A') {
+        header.className = 'rounded-2xl p-4 text-white shadow-lg bg-sky-600 flex items-center justify-between';
+        badge.textContent = 'HP TIM A (CYAN)';
+      } else {
+        header.className = 'rounded-2xl p-4 text-white shadow-lg bg-orange-600 flex items-center justify-between';
+        badge.textContent = 'HP TIM B (ORANGE)';
+      }
+      document.getElementById('ctrlRoomLabel').textContent = roomCode;
+      initControllerPeer(team, roomCode);
+    }
+
+    // =========================================================================
+    // 6. KONEKSI REAL-TIME PEERJS + BROADCASTCHANNEL FALLBACK (AMAN DI SANDBOX)
+    // =========================================================================
+    function initLocalChannel() {
+      try {
+        if (typeof BroadcastChannel !== 'undefined' && roomCode) {
+          localChannel = new BroadcastChannel(`motorelay-room-${roomCode}`);
+          localChannel.onmessage = (event) => {
+            const msg = event.data;
+            if (!msg) return;
+            if (role === 'host') {
+              if (msg.type === 'HELLO_CONTROLLER') {
+                updateHpBadge(msg.team, true);
+                broadcastState();
+              } else if (msg.type === 'SUBMIT_ANSWER') {
+                handleTeamAnswer(msg.team, msg.value);
+              }
+            } else if ((role === 'A' || role === 'B') && msg.type === 'STATE_UPDATE') {
+              document.getElementById('ctrlConnStatus').textContent = 'Terhubung Lokal';
+              renderControllerUI(msg);
+            }
+          };
+        }
+      } catch (e) {
+        console.warn('BroadcastChannel tidak tersedia:', e);
+      }
+    }
+
+    function initHostPeer() {
+      initLocalChannel();
+      if (typeof Peer === 'undefined') return;
+      try {
+        const hostPeerId = `motorelay-${roomCode}-host`;
+        peer = new Peer(hostPeerId);
+
+        peer.on('open', () => {
+          console.log('Host Peer siap:', hostPeerId);
+        });
+
+        peer.on('error', (err) => {
+          console.warn('Mode lokal/demo aktif (PeerJS WebSocket dibatasi environment):', err.message || err);
+        });
+
+        peer.on('connection', (conn) => {
+          conn.on('open', () => {
+            const team = (conn.metadata && conn.metadata.team) || 'A';
+            if (team === 'A') {
+              connA = conn;
+              updateHpBadge('A', true);
+            } else if (team === 'B') {
+              connB = conn;
+              updateHpBadge('B', true);
+            }
+            sendStateToController(conn);
+          });
+
+          conn.on('data', (data) => {
+            if (data && data.type === 'SUBMIT_ANSWER') {
+              handleTeamAnswer(data.team, data.value);
+            }
+          });
+
+          conn.on('close', () => {
+            if (conn === connA) { connA = null; updateHpBadge('A', false); }
+            if (conn === connB) { connB = null; updateHpBadge('B', false); }
+          });
+        });
+      } catch (err) {
+        console.warn('Fallback ke mode lokal/demo karena pembatasan sandbox:', err);
+      }
+    }
+
+    function updateHpBadge(team, online) {
+      const el = document.getElementById(team === 'A' ? 'statusBadgeHpA' : 'statusBadgeHpB');
+      if (!el) return;
+      if (online) {
+        el.className = 'px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-bold flex items-center gap-1';
+        el.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span> HP Tim ${team}: Terhubung`;
+      } else {
+        el.className = 'px-2 py-0.5 rounded-md bg-slate-100 text-slate-500 font-semibold flex items-center gap-1';
+        el.innerHTML = `<span class="w-2 h-2 rounded-full bg-slate-400"></span> HP Tim ${team}: Offline`;
+      }
+    }
+
+    function buildControllerPayload() {
+      const q = getActiveQuestion();
+      return {
+        type: 'STATE_UPDATE',
+        phase: gameState.phase,
+        currentIndex: gameState.currentIndex,
+        totalQuestions: gameState.totalQuestions,
+        timeLeft: gameState.timeLeft,
+        runnerA: gameState.runnerA,
+        runnerB: gameState.runnerB,
+        lockedA: !!(gameState.answerA && gameState.answerA.locked),
+        lockedB: !!(gameState.answerB && gameState.answerB.locked),
+        question: q ? {
+          type: q.type,
+          category: q.category,
+          question: q.question,
+          options: q.options || null,
+          hint: q.hint || '',
+          min: q.min,
+          max: q.max,
+          step: q.step,
+          unit: q.unit || ''
+        } : null
+      };
+    }
+
+    function broadcastState() {
+      if (role !== 'host') return;
+      if (connA && connA.open) sendStateToController(connA);
+      if (connB && connB.open) sendStateToController(connB);
+      if (localChannel) {
+        try {
+          localChannel.postMessage(buildControllerPayload());
+        } catch (e) {}
+      }
+      if (simOpen) renderInlineSimulator();
+    }
+
+    function sendStateToController(conn) {
+      conn.send(buildControllerPayload());
+    }
+
+    function initControllerPeer(team, code) {
+      initLocalChannel();
+      if (localChannel) {
+        try {
+          localChannel.postMessage({ type: 'HELLO_CONTROLLER', team });
+        } catch (e) {}
+      }
+
+      if (typeof Peer === 'undefined') {
+        document.getElementById('ctrlConnStatus').textContent = 'Mode Tab Lokal';
+        return;
+      }
+      try {
+        peer = new Peer();
+        peer.on('open', () => {
+          const targetId = `motorelay-${code}-host`;
+          hostConn = peer.connect(targetId, { metadata: { team } });
+
+          hostConn.on('open', () => {
+            document.getElementById('ctrlConnStatus').textContent = 'Terhubung Live';
+          });
+
+          hostConn.on('data', (msg) => {
+            if (msg && msg.type === 'STATE_UPDATE') {
+              renderControllerUI(msg);
+            }
+          });
+
+          hostConn.on('close', () => {
+            document.getElementById('ctrlConnStatus').textContent = 'Terputus — Refresh';
+          });
+        });
+
+        peer.on('error', () => {
+          document.getElementById('ctrlConnStatus').textContent = localChannel ? 'Mode Tab Lokal' : 'Sandbox Mode';
+        });
+      } catch (err) {
+        document.getElementById('ctrlConnStatus').textContent = 'Mode Tab Lokal';
+      }
+    }
+
+    function generateQrCodes() {
+      const baseUrl = window.location.href.split('?')[0];
+      const urlA = `${baseUrl}?role=A&room=${roomCode}`;
+      const urlB = `${baseUrl}?role=B&room=${roomCode}`;
+      const boxA = document.getElementById('qrcodeA');
+      const boxB = document.getElementById('qrcodeB');
+      boxA.innerHTML = '';
+      boxB.innerHTML = '';
+      if (typeof QRCode !== 'undefined') {
+        new QRCode(boxA, { text: urlA, width: 150, height: 150, colorDark: '#0369a1', colorLight: '#ffffff' });
+        new QRCode(boxB, { text: urlB, width: 150, height: 150, colorDark: '#c2410c', colorLight: '#ffffff' });
+      }
+    }
+
+    function copyJoinUrl(team) {
+      const baseUrl = window.location.href.split('?')[0];
+      const link = `${baseUrl}?role=${team}&room=${roomCode}`;
+      const tempInput = document.createElement('input');
+      tempInput.value = link;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+      const toast = document.getElementById('copyFeedbackToast');
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 2500);
+    }
+
+    function toggleQrModal(show) {
+      document.getElementById('qrModal').classList.toggle('hidden', !show);
+    }
+
+    // =========================================================================
+    // 7. LOGIKA PERMAINAN PARALEL, TIMER & EVALUASI SKOR
+    // =========================================================================
+    function getActiveQuestion() {
+      if (gameState.currentIndex >= questionBank.length) return null;
+      return questionBank[gameState.currentIndex];
+    }
+
+    function updateSessionSettings() {
+      const qCount = parseInt(document.getElementById('activeQuestionCountSelect').value, 10) || 20;
+      const tSize = parseInt(document.getElementById('teamSizeSelect').value, 10) || 8;
+      const tDur = parseInt(document.getElementById('timerDurationSelect').value, 10) || 15;
+
+      gameState.totalQuestions = Math.min(qCount, questionBank.length);
+      gameState.teamSize = tSize;
+      gameState.timerDuration = tDur;
+      if (gameState.phase === 'standby') {
+        gameState.timeLeft = tDur;
+        document.getElementById('timerDisplay').textContent = tDur;
+      }
+      updateHeaderAndBadges();
+      broadcastState();
+    }
+
+    function updateQuestionCountDropdown() {
+      const sel = document.getElementById('activeQuestionCountSelect');
+      const maxLen = questionBank.length;
+      const presets = [10, 15, 20, maxLen].filter((v, idx, arr) => v <= maxLen && arr.indexOf(v) === idx);
+      sel.innerHTML = presets.map(n => `<option value="${n}" ${n === gameState.totalQuestions ? 'selected' : ''}>${n} Soal</option>`).join('');
+      if (!presets.includes(gameState.totalQuestions)) {
+        gameState.totalQuestions = presets[presets.length - 1] || maxLen;
+      }
+    }
+
+    function updateHeaderAndBadges() {
+      document.getElementById('questionCounterBadge').textContent = `SOAL ${gameState.currentIndex + 1} / ${gameState.totalQuestions}`;
+      document.getElementById('teamARunnerBadge').textContent = `Runner #${gameState.runnerA}`;
+      document.getElementById('teamBRunnerBadge').textContent = `Runner #${gameState.runnerB}`;
+      document.getElementById('teamAProgressText').textContent = `${Math.round(gameState.progressA)}%`;
+      document.getElementById('teamBProgressText').textContent = `${Math.round(gameState.progressB)}%`;
+      document.getElementById('teamAProgressBar').style.width = `${Math.min(100, gameState.progressA)}%`;
+      document.getElementById('teamBProgressBar').style.width = `${Math.min(100, gameState.progressB)}%`;
+    }
+
+    function renderHostStandbyUI() {
+      const q = getActiveQuestion();
+      updateHeaderAndBadges();
+      document.getElementById('standbyNotice').classList.remove('hidden');
+      document.getElementById('roundResultBox').classList.add('hidden');
+      document.getElementById('btnStartQuestion').classList.remove('hidden');
+      document.getElementById('btnStartQuestion').textContent = `▶ MULAI SOAL #${gameState.currentIndex + 1}`;
+      document.getElementById('btnRevealAnswer').classList.add('hidden');
+      document.getElementById('btnNextQuestion').classList.add('hidden');
+      document.getElementById('questionOptionsContainer').innerHTML = '';
+
+      if (q) {
+        const typeLabel = q.type === 'mcq' ? 'Pilihan Ganda' : (q.type === 'short' ? 'Jawaban Singkat' : 'Scroll Bar Angka');
+        document.getElementById('questionTypeBadge').textContent = typeLabel;
+        document.getElementById('questionCategoryLabel').textContent = `Kategori: ${q.category}`;
+      }
+      document.getElementById('questionTextDisplay').textContent =
+        `Siap untuk Soal #${gameState.currentIndex + 1}? Pastikan Runner #${gameState.runnerA} (Tim A) & Runner #${gameState.runnerB} (Tim B) sudah siap di depan HP!`;
+      document.getElementById('teamALockStatus').textContent = 'Bersiap...';
+      document.getElementById('teamBLockStatus').textContent = 'Bersiap...';
+      broadcastState();
+    }
+
+    function startCurrentQuestion() {
+      const q = getActiveQuestion();
+      if (!q) return;
+
+      gameState.phase = 'active';
+      gameState.timeLeft = gameState.timerDuration;
+      gameState.answerA = null;
+      gameState.answerB = null;
+
+      playSound('start');
+      document.getElementById('standbyNotice').classList.add('hidden');
+      document.getElementById('roundResultBox').classList.add('hidden');
+      document.getElementById('btnStartQuestion').classList.add('hidden');
+      document.getElementById('btnRevealAnswer').classList.remove('hidden');
+      document.getElementById('btnNextQuestion').classList.add('hidden');
+
+      document.getElementById('questionTextDisplay').textContent = q.question;
+      document.getElementById('timerDisplay').textContent = gameState.timeLeft;
+      document.getElementById('teamALockStatus').innerHTML = '<span class="text-sky-600 font-bold">Sedang memilih...</span>';
+      document.getElementById('teamBLockStatus').innerHTML = '<span class="text-orange-600 font-bold">Sedang memilih...</span>';
+
+      const optBox = document.getElementById('questionOptionsContainer');
+      if (q.type === 'mcq') {
+        const labels = ['A', 'B', 'C', 'D'];
+        optBox.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          ${q.options.map((opt, idx) => `
+            <div id="hostOptCard_${idx}" class="p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50 flex items-center gap-3 transition-all">
+              <span class="w-8 h-8 rounded-xl bg-slate-800 text-white font-race font-bold flex items-center justify-center shrink-0">${labels[idx]}</span>
+              <span class="font-bold text-slate-800 text-sm sm:text-base">${opt}</span>
+            </div>
+          `).join('')}
+        </div>`;
+      } else if (q.type === 'short') {
+        optBox.innerHTML = `<div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-sm font-semibold">
+          ⌨️ Ketik jawaban singkat di HP masing-masing tim (${q.hint || 'tidak peka huruf besar/kecil'}).
+        </div>`;
+      } else if (q.type === 'slider') {
+        optBox.innerHTML = `<div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 text-indigo-900 text-sm font-semibold">
+          🎚️ Geser <strong>Scroll Bar Angka</strong> di HP antara <strong>${q.min}</strong> s.d. <strong>${q.max}</strong> ${q.unit || ''} lalu tekan Kunci Jawaban!
+        </div>`;
+      }
+
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        gameState.timeLeft -= 1;
+        document.getElementById('timerDisplay').textContent = Math.max(0, gameState.timeLeft);
+        if (gameState.timeLeft <= 5 && gameState.timeLeft > 0) {
+          playSound('tick');
+        }
+        broadcastState();
+        if (gameState.timeLeft <= 0) {
+          clearInterval(timerInterval);
+          evaluateCurrentRound();
+        }
+      }, 1000);
+
+      broadcastState();
+    }
+
+    function handleTeamAnswer(team, value) {
+      if (gameState.phase !== 'active') return;
+      if (team === 'A' && !gameState.answerA) {
+        gameState.answerA = { value, timestamp: Date.now(), locked: true };
+        playSound('lock');
+        document.getElementById('teamALockStatus').innerHTML = '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">🔒 TERKUNCI!</span>';
+      } else if (team === 'B' && !gameState.answerB) {
+        gameState.answerB = { value, timestamp: Date.now(), locked: true };
+        playSound('lock');
+        document.getElementById('teamBLockStatus').innerHTML = '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">🔒 TERKUNCI!</span>';
+      }
+
+      broadcastState();
+
+      // Jika kedua tim sudah mengunci jawaban, langsung evaluasi otomatis
+      if (gameState.answerA && gameState.answerB) {
+        clearInterval(timerInterval);
+        setTimeout(() => evaluateCurrentRound(), 450);
+      }
+    }
+
+    function normalizeText(str) {
+      return String(str || '').trim().toUpperCase().replace(/[^A-Z0-9\s]/g, '').replace(/\s+/g, ' ');
+    }
+
+    function checkAnswerCorrectness(q, rawValue) {
+      if (rawValue === null || rawValue === undefined) return false;
+      if (q.type === 'mcq') {
+        return Number(rawValue) === Number(q.answer);
+      } else if (q.type === 'short') {
+        const cleaned = normalizeText(rawValue);
+        if (!cleaned) return false;
+        return q.answers.some(ans => normalizeText(ans) === cleaned);
+      } else if (q.type === 'slider') {
+        const num = parseFloat(rawValue);
+        if (isNaN(num)) return false;
+        const tol = Number(q.tolerance || 0);
+        return Math.abs(num - Number(q.target)) <= tol;
+      }
+      return false;
+    }
+
+    function formatDisplayAnswer(q, rawValue) {
+      if (rawValue === null || rawValue === undefined) return 'Tidak menjawab';
+      if (q.type === 'mcq') {
+        const labels = ['A', 'B', 'C', 'D'];
+        const idx = Number(rawValue);
+        return `${labels[idx]}. ${q.options[idx] || ''}`;
+      }
+      if (q.type === 'slider') {
+        return `${rawValue} ${q.unit || ''}`.trim();
+      }
+      return String(rawValue).toUpperCase();
+    }
+
+    function evaluateCurrentRound() {
+      if (gameState.phase !== 'active') return;
+      clearInterval(timerInterval);
+      gameState.phase = 'revealed';
+
+      const q = getActiveQuestion();
+      const correctA = gameState.answerA ? checkAnswerCorrectness(q, gameState.answerA.value) : false;
+      const correctB = gameState.answerB ? checkAnswerCorrectness(q, gameState.answerB.value) : false;
+
+      // Hitung langkah maju proporsional terhadap jumlah soal aktif
+      const baseStep = 100 / gameState.totalQuestions;
+      let stepA = 0;
+      let stepB = 0;
+
+      if (correctA && correctB) {
+        if (gameState.answerA.timestamp <= gameState.answerB.timestamp) {
+          stepA = baseStep * 1.15;
+          stepB = baseStep * 0.95;
+        } else {
+          stepB = baseStep * 1.15;
+          stepA = baseStep * 0.95;
+        }
+      } else if (correctA) {
+        stepA = baseStep * 1.1;
+      } else if (correctB) {
+        stepB = baseStep * 1.1;
+      }
+
+      if (stepA > 0 || stepB > 0) {
+        playSound('rev');
+      }
+
+      if (stepA > 0) {
+        gameState.progressA = Math.min(100, +(gameState.progressA + stepA).toFixed(1));
+        gameState.boostTimerA = 65;
+      }
+      if (stepB > 0) {
+        gameState.progressB = Math.min(100, +(gameState.progressB + stepB).toFixed(1));
+        gameState.boostTimerB = 65;
+      }
+
+      // Highlight kartu jawaban benar jika Pilihan Ganda
+      if (q.type === 'mcq') {
+        const correctCard = document.getElementById(`hostOptCard_${q.answer}`);
+        if (correctCard) {
+          correctCard.className = 'p-3.5 rounded-2xl border-2 border-emerald-500 bg-emerald-100 flex items-center gap-3 shadow-md';
+        }
+      }
+
+      // Tampilkan kotak hasil evaluasi
+      let correctLabel = '';
+      if (q.type === 'mcq') correctLabel = `${['A', 'B', 'C', 'D'][q.answer]}. ${q.options[q.answer]}`;
+      else if (q.type === 'short') correctLabel = q.answers[0];
+      else if (q.type === 'slider') correctLabel = `${q.target} ${q.unit || ''}`.trim();
+
+      document.getElementById('correctAnswerReveal').textContent = correctLabel;
+      document.getElementById('evalTeamADetail').innerHTML =
+        `Jawab: <strong>${formatDisplayAnswer(q, gameState.answerA ? gameState.answerA.value : null)}</strong> — ` +
+        (correctA ? `<span class="text-emerald-700 font-bold">BENAR (+${stepA.toFixed(1)}%)</span>` : `<span class="text-rose-600 font-bold">SALAH (+0%)</span>`);
+      document.getElementById('evalTeamBDetail').innerHTML =
+        `Jawab: <strong>${formatDisplayAnswer(q, gameState.answerB ? gameState.answerB.value : null)}</strong> — ` +
+        (correctB ? `<span class="text-emerald-700 font-bold">BENAR (+${stepB.toFixed(1)}%)</span>` : `<span class="text-rose-600 font-bold">SALAH (+0%)</span>`);
+
+      document.getElementById('roundResultBox').classList.remove('hidden');
+      document.getElementById('btnRevealAnswer').classList.add('hidden');
+
+      updateHeaderAndBadges();
+
+      // Cek apakah sudah mencapai garis finish atau soal terakhir
+      const isLastQuestion = (gameState.currentIndex + 1) >= gameState.totalQuestions;
+      if (gameState.progressA >= 100 || gameState.progressB >= 100 || isLastQuestion) {
+        gameState.phase = 'finished';
+        setTimeout(() => showWinnerScreen(), 1100);
+      } else {
+        document.getElementById('btnNextQuestion').classList.remove('hidden');
+      }
+
+      broadcastState();
+    }
+
+    function nextQuestion() {
+      if (gameState.currentIndex + 1 >= gameState.totalQuestions) {
+        showWinnerScreen();
+        return;
+      }
+      // Giliran estafet selalu bergeser ke anggota berikutnya (baik benar maupun salah)
+      gameState.currentIndex += 1;
+      gameState.runnerA = (gameState.runnerA % gameState.teamSize) + 1;
+      gameState.runnerB = (gameState.runnerB % gameState.teamSize) + 1;
+      gameState.phase = 'standby';
+      gameState.timeLeft = gameState.timerDuration;
+      gameState.answerA = null;
+      gameState.answerB = null;
+
+      document.getElementById('timerDisplay').textContent = gameState.timeLeft;
+      renderHostStandbyUI();
+    }
+
+    function showWinnerScreen() {
+      playSound('win');
+      const nameA = document.getElementById('teamANameInput').value || 'TIM A';
+      const nameB = document.getElementById('teamBNameInput').value || 'TIM B';
+      const titleEl = document.getElementById('winnerTitle');
+      const subEl = document.getElementById('winnerSubtitle');
+
+      if (gameState.progressA > gameState.progressB) {
+        titleEl.textContent = `${nameA} JUARA!`;
+        subEl.textContent = `Menyentuh garis finish lebih dulu dengan jarak ${gameState.progressA}% vs ${gameState.progressB}%.`;
+      } else if (gameState.progressB > gameState.progressA) {
+        titleEl.textContent = `${nameB} JUARA!`;
+        subEl.textContent = `Menyentuh garis finish lebih dulu dengan jarak ${gameState.progressB}% vs ${gameState.progressA}%.`;
+      } else {
+        titleEl.textContent = 'SERI / PHOTO FINISH!';
+        subEl.textContent = `Kedua tim mencatat jarak tempuh yang sama kuat (${gameState.progressA}%).`;
+      }
+      document.getElementById('winnerBanner').classList.remove('hidden');
+      broadcastState();
+    }
+
+    function manualBoost(team) {
+      playSound('rev');
+      if (team === 'A') {
+        gameState.progressA = Math.min(100, +(gameState.progressA + 5).toFixed(1));
+        gameState.boostTimerA = 60;
+      } else {
+        gameState.progressB = Math.min(100, +(gameState.progressB + 5).toFixed(1));
+        gameState.boostTimerB = 60;
+      }
+      updateHeaderAndBadges();
+      if (gameState.progressA >= 100 || gameState.progressB >= 100) {
+        gameState.phase = 'finished';
+        showWinnerScreen();
+      }
+    }
+
+    function resetRace() {
+      clearInterval(timerInterval);
+      gameState.phase = 'standby';
+      gameState.currentIndex = 0;
+      gameState.runnerA = 1;
+      gameState.runnerB = 1;
+      gameState.progressA = 0;
+      gameState.progressB = 0;
+      gameState.displayProgressA = 0;
+      gameState.displayProgressB = 0;
+      gameState.boostTimerA = 0;
+      gameState.boostTimerB = 0;
+      gameState.answerA = null;
+      gameState.answerB = null;
+      gameState.timeLeft = gameState.timerDuration;
+
+      document.getElementById('winnerBanner').classList.add('hidden');
+      document.getElementById('timerDisplay').textContent = gameState.timeLeft;
+      renderHostStandbyUI();
+    }
+
+    // =========================================================================
+    // 8. RENDER UI MOBILE CONTROLLER (HP TIM A & HP TIM B)
+    // =========================================================================
+    function renderControllerUI(state) {
+      const isTeamA = role === 'A';
+      const myRunner = isTeamA ? state.runnerA : state.runnerB;
+      const myLocked = isTeamA ? state.lockedA : state.lockedB;
+
+      document.getElementById('ctrlRunnerNumber').textContent = `RUNNER #${myRunner}`;
+      document.getElementById('ctrlQuestionMeta').textContent = `SOAL ${state.currentIndex + 1} / ${state.totalQuestions}`;
+      document.getElementById('ctrlTimerBadge').textContent = state.phase === 'active' ? `${state.timeLeft} dtk` : '-- dtk';
+
+      const previewEl = document.getElementById('ctrlQuestionPreview');
+      const inputArea = document.getElementById('ctrlInputArea');
+
+      if (state.phase === 'standby') {
+        lastRenderedCtrlPhase = 'standby';
+        previewEl.textContent = 'Bersiap di depan HP! Tunggu Host menekan tombol Mulai Soal.';
+        inputArea.innerHTML = `<div class="py-10 text-center bg-slate-50 rounded-2xl border-2 border-dashed border-slate-300">
+          <div class="text-3xl mb-2">🏍️</div>
+          <div class="font-race font-bold text-slate-700 text-lg">GILIRAN RUNNER #${myRunner}</div>
+          <p class="text-xs text-slate-500 mt-1">Lihat layar proyektor untuk membaca soal...</p>
+        </div>`;
+        return;
+      }
+
+      if (state.phase === 'revealed' || state.phase === 'finished') {
+        lastRenderedCtrlPhase = state.phase;
+        previewEl.textContent = 'Ronde selesai! Lihat hasil dan laju motor di layar besar.';
+        inputArea.innerHTML = `<div class="py-10 text-center bg-amber-50 rounded-2xl border-2 border-amber-300">
+          <div class="text-3xl mb-2">🏁</div>
+          <div class="font-race font-bold text-amber-900 text-lg">SILAKAN BERGESER ESTAFET!</div>
+          <p class="text-xs text-amber-800 mt-1">Anggota berikutnya bersiap menggantikan posisi Anda.</p>
+        </div>`;
+        return;
+      }
+
+      if (state.phase === 'active') {
+        previewEl.textContent = state.question ? state.question.question : '';
+        if (myLocked) {
+          lastRenderedCtrlPhase = 'locked';
+          inputArea.innerHTML = `<div class="py-10 text-center bg-emerald-50 rounded-2xl border-2 border-emerald-400">
+            <div class="text-3xl mb-2">🔒</div>
+            <div class="font-race text-xl font-bold text-emerald-800">JAWABAN TERKUNCI!</div>
+            <p class="text-xs text-emerald-700 mt-1">Segera bersiap estafet ke orang berikutnya!</p>
+          </div>`;
+          return;
+        }
+
+        const renderKey = `active_${state.currentIndex}`;
+        if (lastRenderedCtrlPhase === renderKey) return;
+        lastRenderedCtrlPhase = renderKey;
+
+        const q = state.question;
+        const accentBtn = isTeamA
+          ? 'bg-sky-600 hover:bg-sky-700 active:bg-sky-800 border-sky-700'
+          : 'bg-orange-600 hover:bg-orange-700 active:bg-orange-800 border-orange-700';
+
+        if (q.type === 'mcq') {
+          const labels = ['A', 'B', 'C', 'D'];
+          inputArea.innerHTML = `<div class="grid grid-cols-1 gap-3">
+            ${q.options.map((opt, idx) => `
+              <button onclick="submitFromController(${idx})" class="w-full p-4 rounded-2xl ${accentBtn} text-white font-bold text-left flex items-center gap-3.5 shadow-md active:scale-[0.98] transition cursor-pointer">
+                <span class="w-10 h-10 rounded-xl bg-white/20 font-race text-xl font-bold flex items-center justify-center shrink-0">${labels[idx]}</span>
+                <span class="text-base leading-snug">${opt}</span>
+              </button>
+            `).join('')}
+          </div>`;
+        } else if (q.type === 'short') {
+          inputArea.innerHTML = `<div class="space-y-3">
+            <input id="ctrlShortInput" type="text" autocomplete="off" placeholder="Ketik jawaban singkat di sini..."
+              class="w-full p-4 rounded-2xl border-2 border-slate-300 focus:border-slate-800 outline-none text-lg font-bold uppercase text-center bg-slate-50" />
+            <button onclick="submitFromController(document.getElementById('ctrlShortInput').value)"
+              class="w-full py-4 rounded-2xl ${accentBtn} text-white font-race text-lg font-bold shadow-lg active:scale-[0.98] transition cursor-pointer">
+              🔒 KUNCI JAWABAN
+            </button>
+          </div>`;
+        } else if (q.type === 'slider') {
+          const initVal = Math.round((Number(q.min) + Number(q.max)) / 2);
+          inputArea.innerHTML = `<div class="space-y-4 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+            <div class="text-center">
+              <span class="text-xs font-bold uppercase text-slate-400">Angka Pilihan Anda</span>
+              <div id="ctrlSliderValueDisplay" class="font-race text-4xl font-bold text-slate-900 mt-1">${initVal} <span class="text-base text-slate-500">${q.unit || ''}</span></div>
+            </div>
+            <input id="ctrlSliderInput" type="range" min="${q.min}" max="${q.max}" step="${q.step}" value="${initVal}"
+              oninput="document.getElementById('ctrlSliderValueDisplay').innerHTML = this.value + ' <span class=\\'text-base text-slate-500\\'>${q.unit || ''}</span>'"
+              class="race-slider ${isTeamA ? '' : 'team-b'}" />
+            <div class="flex justify-between text-xs font-bold text-slate-400">
+              <span>${q.min}</span>
+              <span>${q.max}</span>
+            </div>
+            <button onclick="submitFromController(document.getElementById('ctrlSliderInput').value)"
+              class="w-full py-4 rounded-2xl ${accentBtn} text-white font-race text-lg font-bold shadow-lg active:scale-[0.98] transition cursor-pointer">
+              🔒 KUNCI ANGKA INI
+            </button>
+          </div>`;
+        }
+      }
+    }
+
+    function submitFromController(val) {
+      if (val === null || val === undefined || String(val).trim() === '') return;
+      playSound('lock');
+      const payload = {
+        type: 'SUBMIT_ANSWER',
+        team: role,
+        value: val
+      };
+      if (hostConn && hostConn.open) {
+        hostConn.send(payload);
+      }
+      if (localChannel) {
+        try {
+          localChannel.postMessage(payload);
+        } catch (e) {}
+      }
+      document.getElementById('ctrlInputArea').innerHTML = `<div class="py-10 text-center bg-emerald-50 rounded-2xl border-2 border-emerald-400">
+        <div class="text-3xl mb-2">🔒</div>
+        <div class="font-race text-xl font-bold text-emerald-800">JAWABAN TERKUNCI!</div>
+        <p class="text-xs text-emerald-700 mt-1">Segera bersiap estafet ke orang berikutnya!</p>
+      </div>`;
+      lastRenderedCtrlPhase = 'locked';
+    }
+
+    // =========================================================================
+    // 9. SIMULATOR 1 LAYAR (UNTUK DEMO / TES PANITIA TANPA 2 HP FISIK)
+    // =========================================================================
+    function toggleSimulatorDrawer() {
+      simOpen = !simOpen;
+      document.getElementById('simulatorDrawer').classList.toggle('hidden', !simOpen);
+      if (simOpen) renderInlineSimulator();
+    }
+
+    function renderInlineSimulator() {
+      const box = document.getElementById('inlineSimContainer');
+      const q = getActiveQuestion();
+      if (!q || gameState.phase !== 'active') {
+        box.innerHTML = `<div class="col-span-2 text-center py-4 text-xs text-slate-500 bg-slate-50 rounded-xl">
+          Tombol simulasi HP Tim A & Tim B aktif saat soal dimulai (<strong>▶ Mulai Soal</strong>).
+        </div>`;
+        return;
+      }
+
+      const renderTeamSim = (team) => {
+        const isA = team === 'A';
+        const locked = isA ? gameState.answerA : gameState.answerB;
+        const borderCol = isA ? 'border-sky-300 bg-sky-50/60' : 'border-orange-300 bg-orange-50/60';
+        const btnCol = isA ? 'bg-sky-600 hover:bg-sky-700' : 'bg-orange-600 hover:bg-orange-700';
+
+        if (locked) {
+          return `<div class="p-3 rounded-2xl border ${borderCol} text-center flex flex-col justify-center">
+            <span class="font-race font-bold text-xs ${isA ? 'text-sky-900' : 'text-orange-900'}">HP TIM ${team}</span>
+            <span class="text-xs font-bold text-emerald-700 mt-1">🔒 Terkunci</span>
+          </div>`;
+        }
+
+        if (q.type === 'mcq') {
+          return `<div class="p-3 rounded-2xl border ${borderCol}">
+            <div class="font-race font-bold text-xs mb-2 ${isA ? 'text-sky-900' : 'text-orange-900'}">HP TIM ${team} (Runner #${isA ? gameState.runnerA : gameState.runnerB})</div>
+            <div class="grid grid-cols-4 gap-1.5">
+              ${['A', 'B', 'C', 'D'].map((lbl, idx) => `
+                <button onclick="handleTeamAnswer('${team}', ${idx})" class="py-2 rounded-lg ${btnCol} text-white font-race font-bold text-xs cursor-pointer">${lbl}</button>
+              `).join('')}
+            </div>
+          </div>`;
+        } else if (q.type === 'short') {
+          return `<div class="p-3 rounded-2xl border ${borderCol}">
+            <div class="font-race font-bold text-xs mb-1.5 ${isA ? 'text-sky-900' : 'text-orange-900'}">HP TIM ${team}</div>
+            <div class="flex gap-1">
+              <input id="simShort_${team}" type="text" placeholder="Ketik..." class="w-full px-2 py-1 text-xs rounded-lg border border-slate-300 bg-white uppercase font-bold" />
+              <button onclick="handleTeamAnswer('${team}', document.getElementById('simShort_${team}').value)" class="px-2.5 py-1 rounded-lg ${btnCol} text-white font-bold text-xs cursor-pointer">OK</button>
+            </div>
+          </div>`;
+        } else {
+          const mid = Math.round((Number(q.min) + Number(q.max)) / 2);
+          return `<div class="p-3 rounded-2xl border ${borderCol}">
+            <div class="flex justify-between font-race font-bold text-xs mb-1 ${isA ? 'text-sky-900' : 'text-orange-900'}">
+              <span>HP TIM ${team}</span>
+              <span id="simSliderVal_${team}">${mid}</span>
+            </div>
+            <input id="simSlider_${team}" type="range" min="${q.min}" max="${q.max}" step="${q.step}" value="${mid}"
+              oninput="document.getElementById('simSliderVal_${team}').textContent = this.value" class="w-full mb-1.5" />
+            <button onclick="handleTeamAnswer('${team}', document.getElementById('simSlider_${team}').value)" class="w-full py-1 rounded-lg ${btnCol} text-white font-bold text-xs cursor-pointer">Kunci Angka</button>
+          </div>`;
+        }
+      };
+
+      box.innerHTML = renderTeamSim('A') + renderTeamSim('B');
+    }
+
+    // =========================================================================
+    // 10. VISUAL SIRKUIT TOP-DOWN CERAH & HALUS (HTML5 CANVAS 60FPS)
+    // =========================================================================
+    let canvas, ctx;
+    let sampledTrackPoints = [];
+
+    // Titik kontrol sirkuit berkelok dengan radius tikungan halus membulat
+    const TRACK_CONTROL_POINTS = [
+      { x: 0.42, y: 0.87 }, // Start / Finish straight (bawah)
+      { x: 0.16, y: 0.87 }, // Tikungan 1 kiri bawah
+      { x: 0.10, y: 0.72 }, // Naik kiri
+      { x: 0.24, y: 0.61 }, // Masuk hairpin tengah-kiri
+      { x: 0.42, y: 0.63 }, // Keluar hairpin tengah
+      { x: 0.46, y: 0.51 }, // Chicane tengah
+      { x: 0.16, y: 0.45 }, // Menyisir kiri atas
+      { x: 0.12, y: 0.23 }, // Tikungan kiri atas
+      { x: 0.30, y: 0.16 }, // Lurus atas kiri
+      { x: 0.47, y: 0.34 }, // Turun diagonal tengah
+      { x: 0.64, y: 0.49 }, // Lembah tengah kanan
+      { x: 0.64, y: 0.25 }, // Naik ke sektor kanan atas
+      { x: 0.79, y: 0.14 }, // Puncak kanan atas
+      { x: 0.90, y: 0.27 }, // Tikungan luar kanan atas
+      { x: 0.81, y: 0.44 }, // S-curve kanan tengah
+      { x: 0.90, y: 0.63 }, // Tikungan luar kanan bawah
+      { x: 0.86, y: 0.83 }, // Tikungan terakhir menuju straight
+      { x: 0.62, y: 0.87 }, // Straight akhir menuju finish
+      { x: 0.45, y: 0.87 }  // Garis Finish
+    ];
+
+    function catmullRom(p0, p1, p2, p3, t) {
+      const t2 = t * t;
+      const t3 = t2 * t;
+      return 0.5 * (
+        (2 * p1) +
+        (-p0 + p2) * t +
+        (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 +
+        (-p0 + 3 * p1 - 3 * p2 + p3) * t3
+      );
+    }
+
+    function buildSmoothTrackLUT() {
+      const raw = [];
+      const n = TRACK_CONTROL_POINTS.length;
+      const stepsPerSeg = 35;
+
+      for (let i = 0; i < n - 1; i++) {
+        const p0 = TRACK_CONTROL_POINTS[Math.max(0, i - 1)];
+        const p1 = TRACK_CONTROL_POINTS[i];
+        const p2 = TRACK_CONTROL_POINTS[i + 1];
+        const p3 = TRACK_CONTROL_POINTS[Math.min(n - 1, i + 2)];
+
+        for (let s = 0; s < stepsPerSeg; s++) {
+          const t = s / stepsPerSeg;
+          raw.push({
+            x: catmullRom(p0.x, p1.x, p2.x, p3.x, t),
+            y: catmullRom(p0.y, p1.y, p2.y, p3.y, t)
+          });
+        }
+      }
+      raw.push(TRACK_CONTROL_POINTS[n - 1]);
+
+      // Hitung panjang kumulatif agar kecepatan sepanjang kurva seragam
+      let totalDist = 0;
+      const withDist = [{ x: raw[0].x, y: raw[0].y, dist: 0 }];
+      for (let i = 1; i < raw.length; i++) {
+        const dx = raw[i].x - raw[i - 1].x;
+        const dy = raw[i].y - raw[i - 1].y;
+        totalDist += Math.hypot(dx, dy);
+        withDist.push({ x: raw[i].x, y: raw[i].y, dist: totalDist });
+      }
+
+      sampledTrackPoints = withDist.map(pt => ({
+        x: pt.x,
+        y: pt.y,
+        u: totalDist > 0 ? pt.dist / totalDist : 0
+      }));
+    }
+
+    function getPointOnTrack(progressPct, laneOffsetPx, w, h) {
+      const u = Math.max(0, Math.min(1, progressPct / 100));
+      let idx = 0;
+      while (idx < sampledTrackPoints.length - 2 && sampledTrackPoints[idx + 1].u < u) {
+        idx++;
+      }
+      const pA = sampledTrackPoints[idx];
+      const pB = sampledTrackPoints[idx + 1] || pA;
+      const span = (pB.u - pA.u) || 1;
+      const localT = Math.max(0, Math.min(1, (u - pA.u) / span));
+
+      const nx = pA.x + (pB.x - pA.x) * localT;
+      const ny = pA.y + (pB.y - pA.y) * localT;
+
+      const x = nx * w;
+      const y = ny * h;
+      const angle = Math.atan2((pB.y - pA.y) * h, (pB.x - pA.x) * w);
+
+      // Geser jalur (lane offset) tegak lurus arah gerak agar 2 motor tidak saling menumpuk
+      const perpX = -Math.sin(angle) * laneOffsetPx;
+      const perpY = Math.cos(angle) * laneOffsetPx;
+
+      return { x: x + perpX, y: y + perpY, angle };
+    }
+
+    function initRaceCanvas() {
+      canvas = document.getElementById('raceCanvas');
+      ctx = canvas.getContext('2d');
+      buildSmoothTrackLUT();
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas);
+      requestAnimationFrame(renderLoop);
+    }
+
+    function resizeCanvas() {
+      if (!canvas) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function drawTree(x, y, r) {
+      // Bayangan pohon
+      ctx.fillStyle = 'rgba(20, 83, 45, 0.22)';
+      ctx.beginPath();
+      ctx.arc(x + 4, y + 5, r, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Daun hijau cerah berlapis
+      ctx.fillStyle = '#22c55e';
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#4ade80';
+      ctx.beginPath();
+      ctx.arc(x - r * 0.25, y - r * 0.25, r * 0.62, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawPaddockBuilding(x, y, w, h, label) {
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.16)';
+      ctx.beginPath();
+      ctx.roundRect(x + 4, y + 5, w, h, 8);
+      ctx.fill();
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, 7, [8, 8, 0, 0]);
+      ctx.fill();
+
+      ctx.fillStyle = '#334155';
+      ctx.font = 'bold 9px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(label, x + w / 2, y + h / 2 + 5);
+    }
+
+    function drawMotorcycle(x, y, angle, primaryColor, accentColor, labelText, isBoosting) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+
+      // Efek api / slipstream boost saat melaju kencang
+      if (isBoosting) {
+        const grad = ctx.createLinearGradient(-38, 0, -10, 0);
+        grad.addColorStop(0, 'rgba(250, 204, 21, 0)');
+        grad.addColorStop(0.5, 'rgba(251, 146, 60, 0.85)');
+        grad.addColorStop(1, '#ffffff');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(-12, -5);
+        ctx.lineTo(-36 - Math.random() * 10, 0);
+        ctx.lineTo(-12, 5);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Bayangan motor
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.32)';
+      ctx.beginPath();
+      ctx.ellipse(0, 4, 17, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Ban belakang & ban depan
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.roundRect(-16, -3.5, 9, 7, 3);
+      ctx.roundRect(8, -3.5, 9, 7, 3);
+      ctx.fill();
+
+      // Bodi / fairing sepeda motor balap
+      ctx.fillStyle = primaryColor;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(-12, -5.5);
+      ctx.lineTo(7, -6.5);
+      ctx.quadraticCurveTo(17, 0, 7, 6.5);
+      ctx.lineTo(-12, 5.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Windscreen / visor depan
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.ellipse(8, 0, 4.5, 3.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Helm & bahu pembalap (Rider top-down)
+      ctx.fillStyle = accentColor;
+      ctx.beginPath();
+      ctx.arc(-1, 0, 5.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      ctx.restore();
+
+      // Tag badge tim di atas motor agar selalu tegak terbaca jelas
+      ctx.save();
+      ctx.translate(x, y - 22);
+      ctx.fillStyle = primaryColor;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(-22, -10, 44, 18, 9);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 10px Chakra Petch, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(labelText, 0, 2.5);
+      ctx.restore();
+    }
+
+    function renderLoop() {
+      if (!canvas || !ctx) return;
+      const w = canvas.parentElement.clientWidth;
+      const h = canvas.parentElement.clientHeight;
+
+      // Interpolasi pergerakan motor mulus
+      gameState.displayProgressA += (gameState.progressA - gameState.displayProgressA) * 0.08;
+      gameState.displayProgressB += (gameState.progressB - gameState.displayProgressB) * 0.08;
+      if (gameState.boostTimerA > 0) gameState.boostTimerA -= 1;
+      if (gameState.boostTimerB > 0) gameState.boostTimerB -= 1;
+
+      // 1. Latar rumput sirkuit hijau cerah segar
+      ctx.fillStyle = '#86efac';
+      ctx.fillRect(0, 0, w, h);
+
+      // Pola rumput bergaris halus
+      ctx.fillStyle = 'rgba(34, 197, 94, 0.25)';
+      for (let gx = 0; gx < w; gx += 48) {
+        ctx.fillRect(gx, 0, 24, h);
+      }
+
+      // Border sirkuit luar
+      ctx.strokeStyle = '#15803d';
+      ctx.lineWidth = 10;
+      ctx.strokeRect(5, 5, w - 10, h - 10);
+
+      // 2. Dekorasi lingkungan sirkuit (Paddock & Pohon cerah di luar lintasan)
+      drawPaddockBuilding(w * 0.48, h * 0.69, w * 0.25, h * 0.09, 'PADDOCK & PIT BOX');
+      drawPaddockBuilding(w * 0.24, h * 0.26, w * 0.13, h * 0.07, 'RACE CONTROL');
+      drawTree(w * 0.06, h * 0.12, 16);
+      drawTree(w * 0.54, h * 0.14, 15);
+      drawTree(w * 0.75, h * 0.32, 14);
+      drawTree(w * 0.28, h * 0.74, 15);
+      drawTree(w * 0.94, h * 0.46, 14);
+      drawTree(w * 0.06, h * 0.56, 13);
+
+      // 3. Gambar Lintasan Sirkuit Berkelok dengan Radius Mulus
+      const trackWidth = Math.max(38, Math.min(w, h) * 0.115);
+
+      const traceTrackPath = () => {
+        ctx.beginPath();
+        sampledTrackPoints.forEach((pt, i) => {
+          if (i === 0) ctx.moveTo(pt.x * w, pt.y * h);
+          else ctx.lineTo(pt.x * w, pt.y * h);
+        });
+      };
+
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      // Bayangan kedalaman lintasan
+      ctx.save();
+      ctx.translate(0, 5);
+      traceTrackPath();
+      ctx.strokeStyle = 'rgba(20, 83, 45, 0.28)';
+      ctx.lineWidth = trackWidth + 10;
+      ctx.stroke();
+      ctx.restore();
+
+      // Kerb Merah-Putih di sisi luar lintasan
+      traceTrackPath();
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = trackWidth + 8;
+      ctx.stroke();
+
+      traceTrackPath();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = trackWidth + 8;
+      ctx.setLineDash([14, 14]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Permukaan Aspal Sirkuit Cerah Modern
+      traceTrackPath();
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = trackWidth;
+      ctx.stroke();
+
+      // Marka garis tengah lintasan putus-putus
+      traceTrackPath();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([10, 12]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // 4. Garis Start & Finish Kotak-Kotak (Checkered Line)
+      const startPt = getPointOnTrack(0, 0, w, h);
+      ctx.save();
+      ctx.translate(startPt.x, startPt.y);
+      ctx.rotate(startPt.angle);
+      const sq = 5;
+      const rows = Math.floor(trackWidth / sq);
+      for (let r = -Math.floor(rows / 2); r < Math.ceil(rows / 2); r++) {
+        for (let c = -1; c <= 1; c++) {
+          ctx.fillStyle = (r + c) % 2 === 0 ? '#ffffff' : '#0f172a';
+          ctx.fillRect(c * sq, r * sq, sq, sq);
+        }
+      }
+      ctx.restore();
+
+      // 5. Gambar Kedua Sepeda Motor Balap (Tim A Cyan & Tim B Orange)
+      const laneOffset = trackWidth * 0.21;
+      const posA = getPointOnTrack(gameState.displayProgressA, -laneOffset, w, h);
+      const posB = getPointOnTrack(gameState.displayProgressB, laneOffset, w, h);
+
+      drawMotorcycle(
+        posA.x, posA.y, posA.angle,
+        '#0284c7', '#38bdf8',
+        `A #${gameState.runnerA}`,
+        gameState.boostTimerA > 0
+      );
+
+      drawMotorcycle(
+        posB.x, posB.y, posB.angle,
+        '#ea580c', '#fb923c',
+        `B #${gameState.runnerB}`,
+        gameState.boostTimerB > 0
+      );
+
+      requestAnimationFrame(renderLoop);
+    }
+
+    // =========================================================================
+    // 11. PENGELOLAAN BANK SOAL (MODAL EDITOR)
+    // =========================================================================
+    function openQuestionManager() {
+      document.getElementById('questionModal').classList.remove('hidden');
+      renderQuestionList();
+    }
+
+    function closeQuestionManager() {
+      document.getElementById('questionModal').classList.add('hidden');
+      updateQuestionCountDropdown();
+      if (gameState.phase === 'standby') renderHostStandbyUI();
+    }
+
+    function toggleNewQuestionFields() {
+      const type = document.getElementById('newQType').value;
+      document.getElementById('newFieldsMcq').classList.toggle('hidden', type !== 'mcq');
+      document.getElementById('newFieldsShort').classList.toggle('hidden', type !== 'short');
+      document.getElementById('newFieldsSlider').classList.toggle('hidden', type !== 'slider');
+    }
+
+    function addNewQuestion() {
+      const type = document.getElementById('newQType').value;
+      const category = document.getElementById('newQCategory').value.trim() || 'Umum';
+      const question = document.getElementById('newQText').value.trim();
+      if (!question) return;
+
+      const newItem = {
+        id: Date.now(),
+        type,
+        category,
+        question
+      };
+
+      if (type === 'mcq') {
+        const opts = [
+          document.getElementById('newOptA').value.trim() || 'Opsi A',
+          document.getElementById('newOptB').value.trim() || 'Opsi B',
+          document.getElementById('newOptC').value.trim() || 'Opsi C',
+          document.getElementById('newOptD').value.trim() || 'Opsi D'
+        ];
+        newItem.options = opts;
+        newItem.answer = parseInt(document.getElementById('newMcqCorrect').value, 10) || 0;
+      } else if (type === 'short') {
+        const rawAns = document.getElementById('newShortAnswers').value.trim();
+        if (!rawAns) return;
+        newItem.answers = rawAns.split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
+        newItem.hint = document.getElementById('newShortHint').value.trim();
+      } else if (type === 'slider') {
+        newItem.min = parseFloat(document.getElementById('newSliderMin').value) || 0;
+        newItem.max = parseFloat(document.getElementById('newSliderMax').value) || 100;
+        newItem.step = parseFloat(document.getElementById('newSliderStep').value) || 1;
+        newItem.target = parseFloat(document.getElementById('newSliderTarget').value) || 50;
+        newItem.tolerance = parseFloat(document.getElementById('newSliderTol').value) || 0;
+        newItem.unit = '';
+      }
+
+      questionBank.push(newItem);
+      saveQuestionsToStorage();
+      document.getElementById('newQText').value = '';
+      renderQuestionList();
+    }
+
+    function deleteQuestion(idx) {
+      if (questionBank.length <= 1) return;
+      questionBank.splice(idx, 1);
+      saveQuestionsToStorage();
+      renderQuestionList();
+    }
+
+    function resetDefaultQuestions() {
+      questionBank = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+      saveQuestionsToStorage();
+      renderQuestionList();
+    }
+
+    function renderQuestionList() {
+      const container = document.getElementById('questionListContainer');
+      container.innerHTML = questionBank.map((q, idx) => {
+        const badgeCol = q.type === 'mcq'
+          ? 'bg-sky-100 text-sky-800'
+          : (q.type === 'short' ? 'bg-amber-100 text-amber-800' : 'bg-indigo-100 text-indigo-800');
+        const typeTxt = q.type === 'mcq' ? 'Pilihan Ganda' : (q.type === 'short' ? 'Jawaban Singkat' : 'Scroll Bar Angka');
+        let keyTxt = '';
+        if (q.type === 'mcq') keyTxt = `Kunci: ${['A', 'B', 'C', 'D'][q.answer]}. ${q.options[q.answer]}`;
+        else if (q.type === 'short') keyTxt = `Kunci: ${q.answers.join(' / ')}`;
+        else keyTxt = `Kunci: ${q.target} (±${q.tolerance})`;
+
+        return `<div class="p-3 rounded-2xl border border-slate-200 bg-white flex items-start justify-between gap-3 text-xs">
+          <div>
+            <div class="flex items-center gap-2 mb-1">
+              <span class="font-race font-bold text-slate-900">#${idx + 1}</span>
+              <span class="px-2 py-0.5 rounded-full font-bold ${badgeCol}">${typeTxt}</span>
+              <span class="text-slate-400 font-semibold">${q.category}</span>
+            </div>
+            <p class="font-bold text-slate-800 text-sm">${q.question}</p>
+            <p class="text-emerald-700 font-semibold mt-1">${keyTxt}</p>
+          </div>
+          <button onclick="deleteQuestion(${idx})" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold shrink-0 cursor-pointer">Hapus</button>
+        </div>`;
+      }).join('');
+    }
+  </script>
+</body>
+</html>
