@@ -176,7 +176,6 @@
           <h1 class="font-race text-lg sm:text-xl font-bold text-slate-900 leading-none">MOTORELAY CONFERENCE RACE</h1>
           <div class="flex items-center gap-2 mt-1 text-xs">
             <span class="px-2 py-0.5 rounded-md bg-slate-100 font-bold text-slate-700">ROOM: <span id="hostRoomCodeDisplay" class="font-race text-emerald-700 text-sm">------</span></span>
-            <span id="hostServerStatus" class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 font-semibold">Cloud: Menghubungkan...</span>
             <span id="statusBadgeHpA" class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-500 font-semibold flex items-center gap-1">
               <span class="w-2 h-2 rounded-full bg-slate-400"></span> HP Tim A: Offline
             </span>
@@ -787,19 +786,25 @@
     let connB = null;
     let hostConn = null;
     let localChannel = null; // Fallback sinkronisasi antar-tab/iframe lokal jika WebSocket diblokir sandbox
-    let retryConnectInterval = null;
-    let heartbeatInterval = null;
 
-    const PEER_CONFIG = {
-      debug: 1,
-      config: {
-        iceServers: [
-          { urls: 'stun:stun.l.google.com:19302' },
-          { urls: 'stun:stun1.l.google.com:19302' },
-          { urls: 'stun:stun2.l.google.com:19302' },
-          { urls: 'stun:stun.services.mozilla.com' }
-        ]
-      }
+    // State Permainan Utama (Dikelola oleh Host)
+    let gameState = {
+      phase: 'standby', // 'standby' | 'active' | 'revealed' | 'finished'
+      totalQuestions: 20,
+      teamSize: 8,
+      timerDuration: 15,
+      currentIndex: 0,
+      timeLeft: 15,
+      runnerA: 1,
+      runnerB: 1,
+      progressA: 0,
+      progressB: 0,
+      displayProgressA: 0,
+      displayProgressB: 0,
+      boostTimerA: 0,
+      boostTimerB: 0,
+      answerA: null, // { value, timestamp, locked }
+      answerB: null
     };
 
     let timerInterval = null;
@@ -1019,41 +1024,21 @@
 
     function initHostPeer() {
       initLocalChannel();
-      const serverStatusEl = document.getElementById('hostServerStatus');
-      if (typeof Peer === 'undefined') {
-        if (serverStatusEl) serverStatusEl.textContent = 'Mode Offline';
-        return;
-      }
+      if (typeof Peer === 'undefined') return;
       try {
         const hostPeerId = `motorelay-${roomCode}-host`;
-        peer = new Peer(hostPeerId, PEER_CONFIG);
+        peer = new Peer(hostPeerId);
 
         peer.on('open', () => {
           console.log('Host Peer siap:', hostPeerId);
-          if (serverStatusEl) {
-            serverStatusEl.className = 'px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-bold';
-            serverStatusEl.textContent = 'Cloud: Siap Scan QR';
-          }
-        });
-
-        peer.on('disconnected', () => {
-          if (serverStatusEl) {
-            serverStatusEl.className = 'px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 font-semibold';
-            serverStatusEl.textContent = 'Cloud: Reconnecting...';
-          }
-          try { peer.reconnect(); } catch (e) {}
         });
 
         peer.on('error', (err) => {
-          console.warn('PeerJS Host notice:', err.type || err.message || err);
-          if (serverStatusEl) {
-            serverStatusEl.className = 'px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 font-semibold';
-            serverStatusEl.textContent = 'Cloud: Terbatas (Cek Internet)';
-          }
+          console.warn('Mode lokal/demo aktif (PeerJS WebSocket dibatasi environment):', err.message || err);
         });
 
         peer.on('connection', (conn) => {
-          const setupConn = () => {
+          conn.on('open', () => {
             const team = (conn.metadata && conn.metadata.team) || 'A';
             if (team === 'A') {
               connA = conn;
@@ -1063,19 +1048,10 @@
               updateHpBadge('B', true);
             }
             sendStateToController(conn);
-          };
-
-          if (conn.open) setupConn();
-          else conn.on('open', setupConn);
+          });
 
           conn.on('data', (data) => {
-            if (!data) return;
-            if (data.type === 'HELLO_CONTROLLER') {
-              const team = data.team || 'A';
-              if (team === 'A') { connA = conn; updateHpBadge('A', true); }
-              if (team === 'B') { connB = conn; updateHpBadge('B', true); }
-              sendStateToController(conn);
-            } else if (data.type === 'SUBMIT_ANSWER') {
+            if (data && data.type === 'SUBMIT_ANSWER') {
               handleTeamAnswer(data.team, data.value);
             }
           });
@@ -1085,16 +1061,8 @@
             if (conn === connB) { connB = null; updateHpBadge('B', false); }
           });
         });
-
-        // Kirim sinkronisasi berkala setiap 2 detik agar HP yang baru masuk langsung sinkron
-        clearInterval(heartbeatInterval);
-        heartbeatInterval = setInterval(() => {
-          if ((connA && connA.open) || (connB && connB.open)) {
-            broadcastState();
-          }
-        }, 2000);
       } catch (err) {
-        console.warn('Fallback ke mode lokal/demo:', err);
+        console.warn('Fallback ke mode lokal/demo karena pembatasan sandbox:', err);
       }
     }
 
@@ -1154,7 +1122,6 @@
 
     function initControllerPeer(team, code) {
       initLocalChannel();
-      const statusEl = document.getElementById('ctrlConnStatus');
       if (localChannel) {
         try {
           localChannel.postMessage({ type: 'HELLO_CONTROLLER', team });
@@ -1162,58 +1129,35 @@
       }
 
       if (typeof Peer === 'undefined') {
-        statusEl.textContent = 'Mode Tab Lokal';
+        document.getElementById('ctrlConnStatus').textContent = 'Mode Tab Lokal';
         return;
       }
       try {
-        peer = new Peer(PEER_CONFIG);
-        const targetId = `motorelay-${code}-host`;
-
-        const attemptConnect = () => {
-          if (hostConn && hostConn.open) return;
-          if (!peer || peer.disconnected || peer.destroyed) return;
-          statusEl.textContent = 'Mencari Host...';
-          try {
-            if (hostConn) { try { hostConn.close(); } catch (e) {} }
-            const conn = peer.connect(targetId, { metadata: { team }, reliable: true });
-            hostConn = conn;
-
-            conn.on('open', () => {
-              statusEl.textContent = 'Terhubung Live ✓';
-              statusEl.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-400 text-slate-950 font-extrabold';
-              conn.send({ type: 'HELLO_CONTROLLER', team });
-            });
-
-            conn.on('data', (msg) => {
-              if (msg && msg.type === 'STATE_UPDATE') {
-                statusEl.textContent = 'Terhubung Live ✓';
-                renderControllerUI(msg);
-              }
-            });
-
-            conn.on('close', () => {
-              statusEl.textContent = 'Menyambung ulang...';
-              statusEl.className = 'text-[11px] px-2 py-0.5 rounded-full bg-white/20 font-semibold';
-              hostConn = null;
-            });
-          } catch (e) {}
-        };
-
+        peer = new Peer();
         peer.on('open', () => {
-          attemptConnect();
-          clearInterval(retryConnectInterval);
-          retryConnectInterval = setInterval(attemptConnect, 2500);
+          const targetId = `motorelay-${code}-host`;
+          hostConn = peer.connect(targetId, { metadata: { team } });
+
+          hostConn.on('open', () => {
+            document.getElementById('ctrlConnStatus').textContent = 'Terhubung Live';
+          });
+
+          hostConn.on('data', (msg) => {
+            if (msg && msg.type === 'STATE_UPDATE') {
+              renderControllerUI(msg);
+            }
+          });
+
+          hostConn.on('close', () => {
+            document.getElementById('ctrlConnStatus').textContent = 'Terputus — Refresh';
+          });
         });
 
-        peer.on('error', (err) => {
-          if (err && err.type === 'peer-unavailable') {
-            statusEl.textContent = 'Menunggu Room Host...';
-          } else {
-            statusEl.textContent = localChannel ? 'Mode Tab Lokal' : 'Mencoba ulang...';
-          }
+        peer.on('error', () => {
+          document.getElementById('ctrlConnStatus').textContent = localChannel ? 'Mode Tab Lokal' : 'Sandbox Mode';
         });
       } catch (err) {
-        statusEl.textContent = 'Mode Tab Lokal';
+        document.getElementById('ctrlConnStatus').textContent = 'Mode Tab Lokal';
       }
     }
 
